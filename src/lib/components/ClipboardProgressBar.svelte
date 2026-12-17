@@ -1,7 +1,7 @@
 <script lang="ts">
     import { settings } from "$lib/stores/useSettings.svelte";
 
-    let { remainingTime } = $props<{ remainingTime: number | null }>();
+    let { remainingTime } = $props();
 
     let totalTime = $derived((window as any).__TESTING__ ? 1000 : settings.current.clipboardTimeout);
     let progress = $derived(remainingTime !== null ? (remainingTime / totalTime) * 100 : 0);

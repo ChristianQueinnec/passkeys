@@ -2132,6 +2132,37 @@ use Native as recommended
 
 work on worktree
 
+## 158 Fixes (codex)
+
+'npm run check' yields this error
+```
+$ npm run check
+
+> passkeys@0.1.34 check
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /home/queinnec/Passkeys
+Getting Svelte diagnostics...
+
+/home/queinnec/Passkeys/src/lib/components/ClipboardProgressBar.svelte:4:36
+Error: Expected 0 type arguments, but got 1. (ts)
+
+    let { remainingTime } = $props<{ remainingTime: number | null }>();
+
+/home/queinnec/Passkeys/src/lib/components/SecuritySettingsModal.svelte:6:47
+Error: Expected 0 type arguments, but got 1. (ts)
+
+    let { isOpen, onClose, onSaved } = $props<{
+        isOpen: boolean;
+        onClose: () => void;
+        onSaved?: () => void;
+    }>();
+
+====================================
+svelte-check found 2 errors and 0 warnings in 2 files
+```
+
+
 
 
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss

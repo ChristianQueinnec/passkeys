@@ -3,11 +3,7 @@
     import { i18n } from "$lib/stores/useI18n.svelte";
     import { settings } from "$lib/stores/useSettings.svelte";
 
-    let { isOpen, onClose, onSaved } = $props<{
-        isOpen: boolean;
-        onClose: () => void;
-        onSaved?: () => void;
-    }>();
+    let { isOpen, onClose, onSaved } = $props();
 
     let inactivityMinutes = $state(15);
     let quickUnlockMinutes = $state(60);
