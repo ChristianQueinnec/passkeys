@@ -2,13 +2,19 @@
     import { onMount, untrack } from "svelte";
     import VaultControls from "$lib/components/VaultControls.svelte";
     import VaultModals from "$lib/components/VaultModals.svelte";
+    import RenameGroupModal from "$lib/components/RenameGroupModal.svelte";
     import PasswordList from "$lib/components/PasswordList.svelte";
     import ListIcon from "$lib/icons/ListIcon.svelte";
     import { i18n } from "$lib/stores/useI18n.svelte";
 
     import type { PasswordEntry, FolderNode } from "$lib/types";
     import type { Vault } from "$lib/stores/useVault.svelte";
-    import { filterPasswordEntries, sortPasswordEntries } from "$lib/vault";
+    import {
+        collectGroupPaths,
+        filterPasswordEntries,
+        normalizeGroupPath,
+        sortPasswordEntries,
+    } from "$lib/vault";
     import { toasts } from "$lib/stores/useToasts.svelte";
 
     let {
@@ -46,6 +52,9 @@
             : sortPasswordEntries(selectedFolder?.entries || [], i18n.language),
     );
     let dragTargetNode = $state<FolderNode | null>(null);
+    let showRenameGroupModal = $state(false);
+    let pendingSelectedPath = $state<string | null>(null);
+    let existingGroupPaths = $derived(collectGroupPaths(vault.items));
 
     // Load vault on mount
     onMount(async () => {
@@ -67,6 +76,19 @@
     });
 
     function buildFolderTree() {
+        const openPaths = new Set<string>();
+        const collectOpen = (node: FolderNode) => {
+            if (node.isOpen && node.fullPath) openPaths.add(node.fullPath);
+            for (const child of node.children) collectOpen(child);
+        };
+        collectOpen(folderTree);
+        if (pendingSelectedPath) {
+            const targetParts = pendingSelectedPath.split("/").filter(Boolean);
+            for (let i = 0; i < targetParts.length; i++) {
+                openPaths.add(targetParts.slice(0, i + 1).join("/"));
+            }
+        }
+
         const root: FolderNode = {
             name: i18n.t("vault.root"),
             fullPath: "",
@@ -111,7 +133,7 @@
                     childNode = {
                         name: part,
                         fullPath: fullPath,
-                        isOpen: false,
+                        isOpen: openPaths.has(fullPath),
                         children: [],
                         entries: [],
                     };
@@ -129,11 +151,9 @@
         folderTree = root;
 
         // Restore selection or default to root
-        // Using untrack to avoid re-running this effect when selectedFolder changes, but we are inside buildFolderTree...
-        // Svelte 5: Be careful with circular dependencies.
-        // selectedFolder IS state. Reading it is fine if we don't start a cycle.
-        // We are writing to it.
-        if (!selectedFolder || selectedFolder === null) {
+        const targetPath = pendingSelectedPath ?? selectedFolder?.fullPath ?? "";
+        pendingSelectedPath = null;
+        if (!targetPath) {
             selectedFolder = root;
         } else {
             const findNode = (
@@ -147,13 +167,30 @@
                 }
                 return null;
             };
-            const newSelected = findNode(root, selectedFolder.fullPath);
-            if (newSelected) {
-                selectedFolder = newSelected;
-            } else {
-                selectedFolder = root;
-            }
+            selectedFolder = findNode(root, targetPath) ?? root;
         }
+    }
+
+    async function handleRenameGroup(newPath: string) {
+        if (!selectedFolder?.fullPath) return;
+        const oldPath = selectedFolder.fullPath;
+        const normalizedTarget = normalizeGroupPath(newPath);
+        if (!normalizedTarget || normalizedTarget === oldPath) {
+            showRenameGroupModal = false;
+            return;
+        }
+        pendingSelectedPath = normalizedTarget;
+        const updated = await vault.renameGroup(oldPath, normalizedTarget);
+        if (updated > 0) {
+            toasts.success(
+                i18n.t("vault.rename_group_success", {
+                    newName: normalizedTarget,
+                }),
+            );
+        } else {
+            pendingSelectedPath = null;
+        }
+        showRenameGroupModal = false;
     }
 
     function toggleFolder(node: FolderNode) {
@@ -323,11 +360,23 @@
             </div>
 
             <div class="entries-pane">
-                <h3 data-testid="current-folder">
-                    {selectedFolder
-                        ? selectedFolder.fullPath || i18n.t("vault.root")
-                        : i18n.t("vault.entries")}
-                </h3>
+                <div class="entries-header">
+                    <h3 data-testid="current-folder">
+                        {selectedFolder
+                            ? selectedFolder.fullPath || i18n.t("vault.root")
+                            : i18n.t("vault.entries")}
+                    </h3>
+                    {#if selectedFolder && selectedFolder.fullPath}
+                        <button
+                            type="button"
+                            class="secondary rename-group-btn"
+                            onclick={() => (showRenameGroupModal = true)}
+                            data-testid="rename-group-btn"
+                        >
+                            {i18n.t("vault.rename_group")}
+                        </button>
+                    {/if}
+                </div>
 
                 <PasswordList
                     items={displayedEntries}
@@ -356,6 +405,14 @@
         onDeleteHistory={vault.deleteHistoryItem}
         onCopy={vault.copyTextToClipboard}
         getUsernameSuggestions={vault.getUsernameSuggestions}
+    />
+
+    <RenameGroupModal
+        isOpen={showRenameGroupModal}
+        groupPath={selectedFolder?.fullPath || ""}
+        existingGroups={existingGroupPaths}
+        onClose={() => (showRenameGroupModal = false)}
+        onRename={handleRenameGroup}
     />
 </div>
 
@@ -398,10 +455,26 @@
         padding: 1rem;
     }
 
-    .entries-pane h3 {
-        margin: 0 0 1rem 0;
+    .entries-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .entries-header h3 {
+        margin: 0;
         font-size: 1.1rem;
         color: #333;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .rename-group-btn {
+        flex-shrink: 0;
+        font-size: 0.85rem;
+        padding: 0.35rem 0.65rem;
     }
 
     .folder-tree {
