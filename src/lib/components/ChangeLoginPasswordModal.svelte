@@ -25,7 +25,6 @@
         oldPassword; // Create dependency
         newPassword; // Create dependency
         confirmPassword; // Create dependency
-        success;
         error = "";
     });
 

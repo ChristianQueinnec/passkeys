@@ -2163,6 +2163,12 @@ svelte-check found 2 errors and 0 warnings in 2 files
 ```
 
 
+fix that:
+```
+(node:145292) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+```
+
 
 
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss
