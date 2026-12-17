@@ -2169,6 +2169,12 @@ fix that:
 (Use `node --trace-deprecation ...` to show where the warning was created)
 ```
 
+fix these deprecation warnings while in 'npm run test:e2e':
+```
+(node:145158) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+```
+
 
 
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss
