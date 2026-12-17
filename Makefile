@@ -43,13 +43,19 @@ run.dev :
 	. ./.env && npm run dev
 # Use admin and password (see scripts/init.sh), the vault password is password
 
+nvm.stuff :
+	-rm -rf ${HOME}/.mvm/
+	curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+	command -v nvm
+	nvm install node 26
+
 # Run tests after checking that a server runs (dev mode or container):
 run.tests :
 	npm run check
 	npm run test:unit
 	npm run test:scripts
 #	npm run test:e2e
-	m run.tests.e2e
+	${MAKE} run.tests.e2e
 
 run.tests.e2e :
 	-rm -f /tmp/tests-e2e.txt
@@ -165,44 +171,7 @@ generate.for.linux : scripts/package-local.sh
 # }}}
 
 # ############################## AI
-
-# {{{ Run AI agent
-run.gemini :
-#	cd ${HOME}/IA/Gemini/ && npm update
-	${HOME}/IA/Gemini/node_modules/.bin/gemini
-# Gemini API key to be found in https://aistudio.google.com/app/api-keys
-
-run.claude :
-	claude-desktop &
-
-run.antigravity :
-	open -a 'Antigravity IDE'
-
-run.mistral :
-#	cd ~/.local/share/uv/ ; rm -rf tools/mistral-vibe/
-#   cd ~/.local/share/uv/ ; uv tool install --force mistral-vibe
-	vibe
-# write instructions into vibe.md
-# then ask vibe by typing:     @vibe.md
-
-run.codex :
-	${HOME}/IA/Codex/node_modules/.bin/codex
-# copy/paste from questions.md
-# type `process vibe.md`
-# Note: codex really uses graphify!
-
-run.opencode :
-# requires Ollama, very slow!
-	grep OLLAMA_HOST /etc/systemd/system/ollama.service
-	rsync -avu /usr/share/ollama/.ollama/ /home/queinnec/.ollama/
-#	${HOME}/IA/OpenCode/.opencode/bin/opencode
-	${HOME}/.opencode/bin/opencode
-
-run.cursor :
-# NOT YET CONFIGURED
-	${HOME}/.local/bin/agent --list-models
-	${HOME}/.local/bin/agent --trust --plan
-
+include ${HOME}/IA/runAI.mk
 
 # Newer Claude not available on Linux, continue on Mac:
 continue.on.mac : copy.to.mac
@@ -217,7 +186,6 @@ do.continue.on.mac :
 	npm install
 	npx playwright install
 
-# }}}
 # {{{ Experimentations
 
 # install Graphify within ~/IA/Graphify
@@ -245,4 +213,13 @@ re.process.passkeys :
 # {{{ Git stuff
 revert.to.before.153 :
 	git revert ec65d071def..HEAD
+
+create.worktree :
+	git worktree list
+	git worktree add .worktrees/rename-group -b feat/rename-group
+	@cd .worktrees/rename-group ; echo working...
+	git merge feat/rename-group
+	git worktree remove .worktrees/rename-group
+	git worktree prune
+
 # }}}

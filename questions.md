@@ -2021,6 +2021,118 @@ Audited:
   - `Makefile` and `docker-compose.yml` reference internal deployment hostnames (`pk.queinnec.org`, `passkeys.queinnec.org`, `registry.queinnec.org:5000`), private registry username (`codegradx`), and private docker network (`172.55.0.20`).
   - `notes.txt` contains developer terminal history referencing local machine names (`queinnec@cajou`) and paths.
   - `Makefile` line 96 (`regenerate.env`) outputs a weak dummy placeholder `JWT_SECRET=jwt-secret` for local development.
+  
+  
+**** WARNING the last three points to be fixed.
+
+## 157 Change the name of a group (agy)
+
+Plan how to change the name of an existing group.
+
+```
+ Using brainstorming to clarify the desired behavior before writing the
+  implementation plan.
+
+  What I found in the codebase
+
+  • Groups are path strings on entries, not separate records: In
+  src/lib/components/FolderDashboard.svelte:69-127, the folder tree is built
+  dynamically by splitting each entry's group field on "/" (e.g.,
+  "work/emails"), while ungrouped entries live under the root node (fullPath:
+  "").
+  • Secrets stay encrypted in memory:
+  src/lib/stores/vault/state.svelte.ts:6-19 holds sanitized metadata in
+  _items (with passwords/usernames/notes stripped) and tracks modified full
+  entries in dirtySecrets, merging against encryptedVaultData in
+  src/lib/stores/vault/core.ts:128-140 on save. A group rename must update
+  group across all matching entries without overwriting their encrypted
+  secrets with sanitized data, and mark the vault dirty.
+  • No folder-level actions exist yet: Currently, entries can only change
+  groups individually via src/lib/components/Editor.svelte:113-120 or drag-
+  and-drop in src/lib/components/FolderDashboard.svelte:206-223.
+
+  Question
+
+  How do you picture a user renaming a group — where in the UI should they
+  trigger it, and what should happen when a group has subgroups (e.g.,
+  renaming work when work/emails exists) or when the new name matches an
+  already-existing group?
+
+  Or if you'd rather I put together a plan with sensible defaults right away,
+  say so.
+```
+
+show me your plan
+
+```  I'm using the writing-plans skill to create the implementation plan.
+
+  Sensible Defaults & Architecture Choice
+
+  I kept the existing TypeScript / Svelte 5 / Vitest / Playwright stack and
+  designed group renaming around the codebase's existing model, where groups
+  are /-separated group strings on entries rather than separate vault
+  objects:
+
+  • Trigger: A Rename group button next to the selected folder heading in
+  src/lib/components/FolderDashboard.svelte (hidden on Root, since Root holds
+  ungrouped entries), opening a dedicated
+  src/lib/components/RenameGroupModal.svelte built on
+  src/lib/components/Modal.svelte.
+  • Hierarchy & Merging: Renaming Work to Job updates both Work and nested
+  subgroups like Work/Email -> Job/Email without touching sibling prefixes
+  like Work2. Empty/slash-only names are rejected, and renaming onto an
+  already-existing group shows a merge warning before combining them.
+  • Secret Preservation: renameGroup in src/lib/stores/vault/crud.ts reads
+  full entries via crypto.getDecryptedItems() and writes modified entries
+  into state.dirtySecrets before updating state._items and state.isDirty,
+  ensuring encrypted username/password/site/notes fields are preserved on
+  save.
+
+  Plan Summary
+
+  Saved to docs/superpowers/plans/2026-12-16-rename-group.md:
+
+  1. Task 1 — Pure group path helpers: normalizeGroupPath,
+  computeRenamedGroup, and collectGroupPaths in src/lib/vault.ts + unit tests
+  in tests/unit/vault-group-rename.test.ts.
+  2. Task 2 — Store renameGroup action: Secret-preserving bulk rename in
+  src/lib/stores/vault/crud.ts exposed via src/lib/stores/useVault.svelte.ts +
+  unit tests in tests/unit/use-vault-rename-group.test.ts.
+  3. Task 3 — Translations: English and French copy in
+  src/lib/i18n/translations.ts.
+  4. Task 4 — Rename modal: RenameGroupModal.svelte with validation and merge
+  warning.
+  5. Task 5 — Folder view integration & E2E tests: Wire the button, modal,
+  toast, and post-rename selection/expansion in
+  src/lib/components/FolderDashboard.svelte + Playwright tests in
+  tests/e2e/rename_group.spec.ts.
+  6. Task 6 — Verification & release housekeeping: npm run check,
+  unit/script/E2E tests, version bump in package.json, and graphify update ..
+
+  Plan complete and saved to
+  docs/superpowers/plans/2026-12-16-rename-group.md. Please review the plan.
+  Which execution approach would you prefer?
+
+  • Subagent-driven - A fresh subagent implements each task and a fresh
+  reviewer checks it before the next one starts, then a whole-branch review
+  at the end. Most thorough; costs a fresh context per task and per review.
+  • Native - I implement every task myself in this session, the way this
+  harness runs work, then one fresh reviewer on the most capable model checks
+  the whole branch. Cheapest and fastest; no independent review until the end.
+  Runs well with a mid-tier session model, since the plan carries the design.
+
+  For this plan I recommend Native, because the 6 tasks are small, tightly
+  coupled around a single client-side feature (vault.ts -> crud.ts ->
+  FolderDashboard.svelte), and inexpensive to verify directly with npm run
+  check, Vitest, and Playwright. Does the plan capture what you want, and
+  which approach should we use?
+```
+
+use Native as recommended
+
+work on worktree
+
+
 
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss
 
@@ -2045,3 +2157,6 @@ hide better the vault password, re-ciphering it regularly
 
 Instrument the code to measure the duration of the deciphering of the
 vault and print it in the console.
+
+
+change the name of a group
