@@ -1,4 +1,4 @@
-import { sanitizeItems } from "$lib/vault";
+import { sanitizeItems, normalizeGroupPath, computeRenamedGroup } from "$lib/vault";
 import { i18n } from "../useI18n.svelte";
 import type { PasswordEntry } from "$lib/types";
 import type { VaultState } from "./state.svelte";
@@ -86,5 +86,40 @@ export function createVaultCrud(state: VaultState, crypto: VaultCrypto) {
         state.showHistoryModal = false;
     }
 
-    return { selectItem, startCreate, startEdit, handleSave, handleDelete, closeModals };
+    async function renameGroup(oldPath: string, newPath: string): Promise<number> {
+        const oldNorm = normalizeGroupPath(oldPath);
+        const newNorm = normalizeGroupPath(newPath);
+        if (!oldNorm || !newNorm || oldNorm === newNorm) {
+            return 0;
+        }
+
+        const fullItems = await crypto.getDecryptedItems();
+        const now = Math.floor(Date.now() / 1000);
+        let changedCount = 0;
+
+        const updatedFullItems = fullItems.map((entry) => {
+            const nextGroup = computeRenamedGroup(entry.group, oldNorm, newNorm);
+            if (nextGroup === entry.group) {
+                return entry;
+            }
+            changedCount += 1;
+            const updatedEntry: PasswordEntry = {
+                ...entry,
+                group: nextGroup,
+                modified: now,
+            };
+            state.dirtySecrets.set(updatedEntry.id, updatedEntry);
+            return updatedEntry;
+        });
+
+        if (changedCount === 0) {
+            return 0;
+        }
+
+        state._items = sanitizeItems(updatedFullItems);
+        state.isDirty = true;
+        return changedCount;
+    }
+
+    return { selectItem, startCreate, startEdit, handleSave, handleDelete, closeModals, renameGroup };
 }

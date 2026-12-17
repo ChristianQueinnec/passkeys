@@ -212,6 +212,7 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
         handleSave: crud.handleSave,
         handleDelete: crud.handleDelete,
         closeModals: crud.closeModals,
+        renameGroup: crud.renameGroup,
         copyToClipboard: activity.copyToClipboard,
         copyTextToClipboard: activity.copyTextToClipboard,
         openSite: activity.openSite,
