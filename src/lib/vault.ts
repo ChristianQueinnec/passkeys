@@ -90,3 +90,53 @@ export function sanitizeItems(items: PasswordEntry[]): PasswordEntry[] {
         notes: undefined,
     }));
 }
+
+/**
+ * Normalizes a slash-separated group path by trimming segments and dropping empty segments.
+ */
+export function normalizeGroupPath(rawPath: string): string {
+    return rawPath
+        .split("/")
+        .map((segment) => segment.trim())
+        .filter(Boolean)
+        .join("/");
+}
+
+/**
+ * Computes the updated group path for an entry when renaming `oldPath` (and its descendants) to `newPath`.
+ */
+export function computeRenamedGroup(
+    currentGroup: string | undefined,
+    oldPath: string,
+    newPath: string,
+): string | undefined {
+    const oldNorm = normalizeGroupPath(oldPath);
+    const newNorm = normalizeGroupPath(newPath);
+    if (!currentGroup || !oldNorm || !newNorm || oldNorm === newNorm) {
+        return currentGroup;
+    }
+
+    const currNorm = normalizeGroupPath(currentGroup);
+    if (currNorm === oldNorm) {
+        return newNorm;
+    }
+    if (currNorm.startsWith(oldNorm + "/")) {
+        return newNorm + currNorm.slice(oldNorm.length);
+    }
+    return currentGroup;
+}
+
+/**
+ * Collects sorted unique group paths from entries, including intermediate parent paths.
+ */
+export function collectGroupPaths(items: Pick<PasswordEntry, "group">[]): string[] {
+    const paths = new Set<string>();
+    for (const item of items) {
+        if (!item.group) continue;
+        const parts = normalizeGroupPath(item.group).split("/").filter(Boolean);
+        for (let i = 0; i < parts.length; i++) {
+            paths.add(parts.slice(0, i + 1).join("/"));
+        }
+    }
+    return [...paths].sort((a, b) => a.localeCompare(b));
+}
