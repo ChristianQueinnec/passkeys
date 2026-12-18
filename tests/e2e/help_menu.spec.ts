@@ -57,7 +57,7 @@ test.describe('Help Menu Item', () => {
 
         await newPage.waitForLoadState();
         expect(new URL(newPage.url()).pathname).toBe('/guide-utilisateur.html');
-        await expect(newPage).toHaveTitle('guide-utilisateur');
+        await expect(newPage).toHaveTitle(/Guide de l'utilisateur/);
         await expect(helpLink).not.toBeVisible();
     });
 });

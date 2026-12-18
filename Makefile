@@ -186,6 +186,9 @@ do.continue.on.mac :
 	npm install
 	npx playwright install
 
+save.vaults.on.main10 :
+	rsync -avu realdata main10.queinnec.org:Passkeys/
+
 # {{{ Experimentations
 
 # install Graphify within ~/IA/Graphify

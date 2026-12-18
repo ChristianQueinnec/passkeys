@@ -79,6 +79,12 @@ if (!fs.existsSync(PKG_FILE)) {
     process.exit(1);
 }
 
+const packageJson = JSON.parse(fs.readFileSync(PKG_FILE, 'utf-8'));
+const devScript = packageJson.scripts?.dev || '';
+const devArgs = /\bvite(?:\s|$)/.test(devScript)
+    ? ['--', '--port', String(PORT)]
+    : [];
+
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
@@ -149,7 +155,7 @@ console.log(c.dim('Starting server...\n'));
 const isWin = process.platform === 'win32';
 const npmCmd = isWin ? 'npm.cmd' : 'npm';
 
-const server = spawn(npmCmd, ['run', 'dev', '--', '--port', String(PORT)], {
+const server = spawn(npmCmd, ['run', 'dev', ...devArgs], {
     stdio: 'inherit',
     env: {
         ...process.env,
