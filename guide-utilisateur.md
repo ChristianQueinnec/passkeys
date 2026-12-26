@@ -2,300 +2,135 @@
 title: "Guide de l'utilisateur"
 ---
 
-# Guide de l'Utilisateur Passkeys
+# Guide de l'utilisateur Passkeys
 
-Un guide complet pour utiliser l'application web sécurisée Passkeys pour gérer vos mots de passe et informations sensibles.
+**Version 0.1.34** | décembre 2026
 
----
+Passkeys conserve vos mots de passe dans un coffre chiffré et déchiffré dans
+votre navigateur. Le serveur ne voit jamais la clé de votre coffre.
 
-## 📋 Table des Matières
+## Deux mots de passe
 
-- [Aperçu](#aperçu)
-- [Premiers Pas](#premiers-pas)
-- [Interface Utilisateur](#interface-utilisateur)
-- [Gestion du Coffre-Fort](#gestion-du-coffre-fort)
-- [Organisation des Entrées](#organisation-des-entrées)
-- [Sécurité et Confidentialité](#sécurité-et-confidentialité)
-- [Mode Hors Ligne](#mode-hors-ligne)
-- [Messages et Avertissements](#messages-et-avertissements)
-- [Synchronisation Multi-Appareils](#synchronisation-multi-appareils)
-- [Dépannage](#dépannage)
-- [Questions Fréquentes](#questions-fréquentes)
+- **Mot de passe de connexion** : vous identifie auprès du serveur (au moins
+  8 caractères).
+- **Clé du coffre** (mot de passe maître) : déchiffre le coffre. Elle n'est
+  jamais transmise. **Si vous la perdez, le coffre est irrécupérable.**
 
----
+## Se connecter et déverrouiller
 
-## Aperçu
+1. Ouvrez l'adresse de votre serveur, saisissez nom d'utilisateur et mot de
+   passe.
+2. Ne cochez **Faire confiance à cet appareil** que sur votre propre
+   appareil. Vous restez connecté jusqu'à 24 heures (sinon 2 heures) et le
+   navigateur garde une copie chiffrée du coffre, même après déconnexion.
+3. Saisissez la clé et cliquez sur **Déverrouiller mon coffre**. S'il
+   n'existe pas encore de coffre, la clé saisie devient la sienne.
 
-Passkeys est une application web moderne et sécurisée pour gérer vos mots de passe et informations sensibles. Inspiré par KeePass mais conçu comme une application web progressive (PWA), Passkeys offre une expérience cohérente sur toutes les plateformes.
+L'icône œil affiche ou masque un mot de passe.
 
-### Pourquoi choisir Passkeys ?
+### Verrouillage et déverrouillage rapide
 
-- **Indépendance de Plateforme** : Fonctionne identiquement sur tout navigateur moderne
-- **Chiffrement de Bout en Bout** : Vos données sont chiffrées côté client ; le serveur ne voit jamais vos informations
-- **Fonctionnalité Hors Ligne** : Accédez à vos mots de passe même sans connexion internet
-- **Application Web Progressive** : Installez-la comme une application native sur n'importe quel appareil
-- **Open Source** : Construit avec des technologies modernes et maintenables
+Après 15 minutes sans frappe, clic ni toucher, le coffre se verrouille.
+**Les modifications non enregistrées sont perdues : enregistrez d'abord.**
+Pendant 60 minutes après le déverrouillage, le **Déverrouillage rapide**
+demande seulement les premiers ou derniers caractères de la clé (au moins 3
+ou 4).
 
-L'administrateur du serveur peut conserver les versions chiffrées du coffre
-sur le disque du serveur ou dans Google Drive. Ce choix est transparent pour
-l'utilisateur : le chiffrement a toujours lieu dans le navigateur avant le
-transfert. Le fichier des comptes utilisateurs reste conservé côté serveur.
+Ces deux délais se règlent dans le menu, **Délais de sécurité**. Ils ne sont
+mémorisés que sur un appareil sûr.
 
----
+## Trouver une entrée
 
-## Premiers Pas
+- La **Vue Dossier** montre vos groupes comme des dossiers, la **Vue Liste**
+  toutes les entrées. Un téléphone tenu verticalement démarre en vue liste.
+- La recherche porte sur les **titres et les tags**, sans tenir compte de la
+  casse. En vue dossier, après un clic sur un dossier, elle se limite à
+  celui-ci.
 
-### Installation
+Dans une liste, des boutons copient le nom d'utilisateur ou le mot de passe,
+ou affichent les détails. Un titre souligné ouvre le site.
 
-1. **Accéder à l'application** : Ouvrez votre navigateur et allez sur l'URL de Passkeys
-2. **Créer un compte** : Cliquez sur "S'inscrire" et suivez les instructions
-3. **Se connecter** : Utilisez votre nom d'utilisateur et mot de passe
+Dans les détails, cliquez sur le mot de passe masqué pour le voir pendant
+5 secondes. Le presse-papier est effacé 10 secondes après une copie.
 
-### Configuration Initiale
+## Modifier les entrées
 
-1. **Définir un mot de passe maître** : Ce sera utilisé pour chiffrer/déchiffrer votre coffre-fort
-2. **Configurer la confiance de l'appareil** : Choisissez si cet appareil est "sûr" ou "non sûr"
-   - **Appareil sûr** : Les données sont stockées localement pour un accès hors ligne
-   - **Appareil non sûr** : Aucune donnée n'est stockée localement
+- **+ Ajouter une entrée** : seul le titre est obligatoire.
+- Dans les détails : **Modifier les détails** ou **Supprimer
+  définitivement**.
+- **Groupe / Dossier** est un chemin comme `travail/emails`. Saisir un
+  nouveau chemin crée les dossiers.
+- Les **tags** sont séparés par des virgules. Les **notes** acceptent le
+  Markdown.
+- Le champ nom d'utilisateur suggère les adresses e-mail employées par au
+  moins 3 autres entrées ; vous pouvez saisir autre chose.
+- **Générer un mot de passe** produit `XXXX-XXXX.XXXX;XXXX=XXXX`, sans
+  caractères ambigus (`O`, `0`, `I`, `l`, `1`, `i`). L'éditeur affiche le mot
+  de passe en clair.
 
----
+### Organiser les dossiers
 
-## Interface Utilisateur
+Glissez une entrée sur un dossier pour la déplacer (sur **Coffre Principal**
+pour la sortir de tout groupe). Sélectionnez un dossier puis **Renommer le
+groupe** pour le renommer avec ses sous-dossiers. Reprendre un nom existant
+fusionne les deux, après avertissement.
 
-### Tableau de Bord
+## Enregistrer
 
-Le tableau de bord est votre centre de contrôle principal avec deux vues disponibles :
+Après un changement, cliquez sur **Enregistrer les modifications**. Rien
+n'est enregistré sur le serveur auparavant.
 
-#### Vue Liste
-- Affiche toutes vos entrées de mot de passe dans une liste plate
-- Filtrez par titre, nom d'utilisateur, site, tags ou notes
-- Triez par titre (ordre alphabétique)
+Si un bandeau signale une version plus récente, **Synchroniser maintenant**
+la charge et abandonne vos modifications, après confirmation.
 
-#### Vue Dossiers
-- Organise les entrées de manière hiérarchique
-- Glissez-déposez les entrées entre les dossiers
-- Navigation par arbre pour les grandes collections
+## Historique
 
-### Barre de Recherche
+L'**Historique du coffre** liste les versions enregistrées (date, taille) et
+permet de les supprimer. L'application ne permet ni de les restaurer ni de
+les télécharger. Une version marquée ⚠️ n'est **pas chiffrée** : supprimez-la
+après avoir enregistré votre coffre.
 
-- **Recherche instantanée** : Tapez pour filtrer toutes les entrées
-- **Recherche globale** : Cherche dans tous les champs (titre, utilisateur, site, tags, notes)
-- **Insensible à la casse** : "Gmail" et "gmail" donneront les mêmes résultats
+## Menu utilisateur
 
-### Contrôles du Coffre-Fort
+Cliquez sur votre nom :
 
-- **Nouvelle Entrée** : Ajoutez un nouveau mot de passe
-- **Enregistrer** : Enregistrez les modifications sur le serveur
-- **Synchroniser** : Vérifiez les mises à jour du serveur
-- **Historique** : Accédez aux versions précédentes
-- **Basculer la Vue** : Passez entre les vues Liste et Dossiers
+- **Changer le mot de passe de connexion**
+- **Synchroniser avec le serveur**
+- **Délais de sécurité**
+- **Changer le mot de passe du coffre** : voir l'avertissement ci-dessous
+- **Importer un coffre** : ajoute les entrées d'un fichier JSON. Importer
+  deux fois le même fichier peut créer des doublons. Enregistrez ensuite.
+- **Exporter vers KeePass** : télécharge un fichier CSV. **Il contient tous
+  vos mots de passe en clair** ; détruisez-le après usage.
+- **Aide & Documentation**, **À propos de Passkeys**, **Se déconnecter**
 
----
+> **Attention :** le changement de clé du coffre échoue actuellement sur un
+> coffre déjà enregistré, bien qu'un message de succès s'affiche. N'oubliez
+> pas l'ancienne clé : elle reste la seule valable. Rechargez la page avant
+> toute autre action.
 
-## Gestion du Coffre-Fort
+## Hors ligne
 
-### Créer une Nouvelle Entrée
+Si la connexion tombe alors que Passkeys est ouvert, vous pouvez continuer ;
+un bandeau signale le mode hors ligne.
 
-1. Cliquez sur "Nouvelle Entrée"
-2. Remplissez les détails :
-   - **Titre** (obligatoire) : Nom du service (ex: "Gmail")
-   - **Nom d'utilisateur** : Votre identifiant de connexion
-   - **Mot de passe** : Votre mot de passe (peut être généré)
-   - **Site** : URL du service (ex: "https://gmail.com")
-   - **Groupe** : Catégorie (ex: "Réseaux Sociaux/Personnel")
-   - **Tags** : Mots-clés pour la recherche (ex: ["email", "important"])
-   - **Notes** : Informations supplémentaires
-3. Cliquez sur "Enregistrer"
+- Gardez la page ouverte : elle ne peut pas être chargée sans réseau.
+- Rien n'est envoyé automatiquement. De retour en ligne, cliquez sur
+  **Enregistrer les modifications**. Recharger ou verrouiller avant cela fait
+  perdre les changements.
 
-### Modifier une Entrée
+## Messages
 
-1. Sélectionnez une entrée dans la liste
-2. Cliquez sur "Modifier"
-3. Mettez à jour les champs nécessaires
-4. Cliquez sur "Enregistrer"
-
-Le champ **Nom d’utilisateur** est une combo box modifiable. Elle suggère uniquement les adresses e-mail présentes dans au moins deux autres entrées, tout en permettant de saisir manuellement un autre nom d’utilisateur. Le champ **Mot de passe** propose le bouton **Générer un mot de passe**, qui produit un mot de passe au format `XXXX-XXXX.XXXX;XXXX=XXXX`. Les caractères ambigus comme `O`, `0`, `I`, `l`, `1` et `i` sont évités.
-
-### Supprimer une Entrée
-
-1. Sélectionnez une entrée
-2. Cliquez sur "Supprimer"
-3. Confirmez la suppression
-
-### Générer des Mots de Passe Sécurisés
-
-Lors de la création ou de la modification d’une entrée, cliquez sur **Générer un mot de passe**. Le mot de passe produit suit le format `XXXX-XXXX.XXXX;XXXX=XXXX`, avec des lettres et des chiffres choisis aléatoirement. Les caractères difficiles à distinguer selon les polices, notamment `O`, `0`, `I`, `l`, `1` et `i`, sont exclus.
-
----
-
-## Organisation des Entrées
-
-### Utilisation des Dossiers
-
-1. **Créer un dossier** : Dans la vue Dossiers, cliquez sur "Nouveau Dossier"
-2. **Renommer un dossier** : Cliquez avec le bouton droit sur un dossier et sélectionnez "Renommer"
-3. **Déplacer des entrées** : Faites glisser les entrées vers les dossiers
-4. **Dossiers imbriqués** : Créez des hiérarchies (ex: "Travail/Email", "Travail/Banque")
-
-### Utilisation des Tags
-
-- **Ajouter des tags** : Séparés par des virgules dans le champ Tags
-- **Recherche par tags** : Tapez un tag dans la barre de recherche
-- **Tags populaires** : Les tags fréquemment utilisés apparaissent en premier
-
-### Tri et Filtrage
-
-- **Tri** : Cliquez sur l'en-tête "Titre" pour trier alphabétiquement
-- **Filtrage** : Utilisez la barre de recherche pour filtrer
-- **Filtres avancés** : Combinez plusieurs termes de recherche
-
----
-
-## Messages et Avertissements
-
-Les messages toast, notamment les avertissements et les erreurs, disposent d’un bouton de fermeture et peuvent être masqués immédiatement. Les notifications persistantes, comme l indicateur du mode hors ligne, restent visibles tant que la situation correspondante est active.
-
-## Sécurité et Confidentialité
-
-### Chiffrement
-
-- **Chiffrement AES-GCM 256 bits** : Standard de l'industrie pour la sécurité
-- **Dérivation de clé PBKDF2** : 100 000 itérations pour une sécurité renforcée
-- **Chiffrement côté client** : Votre mot de passe maître ne quitte jamais votre appareil
-
-### Gestion des Mots de Passe
-
-- **Visibilité du mot de passe** : Cliquez sur l'icône œil pour révéler temporairement
-- **Copier dans le presse-papiers** : Les mots de passe sont automatiquement effacés après 10 secondes
-- **Déconnexion automatique** : Après 2 minutes d'inactivité
-
-### Appareils de Confiance
-
-- **Appareil sûr** : Les données sont stockées localement pour un accès hors ligne
-- **Appareil non sûr** : Aucune donnée n'est stockée localement
-- **Changer la confiance** : Dans les paramètres de sécurité
-
----
-
-### Paramètres des délais de sécurité
-
-Depuis le menu utilisateur, vous pouvez modifier en minutes le délai de verrouillage après inactivité et la durée de disponibilité du déverrouillage rapide. Sur un appareil sûr, ces valeurs sont conservées localement ; sur un appareil non sûr, elles ne s appliquent qu à la session en cours.
-
-## Mode Hors Ligne
-
-### Travailler Hors Ligne
-
-1. **Accès hors ligne** : Vos données chiffrées sont disponibles même sans internet
-2. **Modifications locales** : Les changements sont enregistrés localement
-3. **Synchronisation automatique** : Les modifications sont synchronisées lorsque vous êtes de nouveau en ligne
-
-### Gestion des Conflits
-
-- **Détection des conflits** : Passkeys détecte si le serveur a une version plus récente
-- **Résolution des conflits** : Choisissez de conserver la version locale ou serveur
-- **Historique des versions** : Accédez aux versions précédentes si nécessaire
-
----
-
-## Synchronisation Multi-Appareils
-
-### Configuration de la Synchronisation
-
-1. **Connectez-vous** sur chaque appareil
-2. **Marquez les appareils comme sûrs** pour la persistance locale
-3. **Les modifications sont automatiquement synchronisées** entre les appareils
-
-### Bonnes Pratiques
-
-- **Évitez les modifications simultanées** sur plusieurs appareils
-- **Enregistrez fréquemment** pour minimiser les conflits
-- **Vérifiez l'indicateur de synchronisation** pour vous assurer que tout est à jour
-
----
+Chaque message temporaire a un bouton de fermeture. Le bandeau hors ligne
+reste affiché tant que la situation dure.
 
 ## Dépannage
 
-### Problèmes Courants
+- **Coffre impossible à déverrouiller** : vérifiez la clé (casse comprise).
+- **Trop de tentatives** : après 5 échecs de connexion, attendez 15 minutes.
+- **Copie restée sur un appareil partagé** : effacez les données du site dans
+  les réglages du navigateur.
 
-#### Je ne peux pas me connecter
-- **Vérifiez votre nom d'utilisateur/mot de passe**
-- **Réinitialisez votre mot de passe** si nécessaire
-- **Effacez le cache du navigateur** si le problème persiste
+## Installer un serveur
 
-#### Mon coffre-fort ne se déchiffre pas
-- **Vérifiez votre mot de passe maître** (sensible à la casse)
-- **Essayez sur un autre appareil** si disponible
-- **Restaurez à partir de l'historique** si vous avez une sauvegarde
-
-#### Les modifications ne sont pas enregistrées
-- **Vérifiez votre connexion internet**
-- **Actualisez la page** et réessayez
-- **Vérifiez l'espace de stockage** sur votre appareil
-
-#### L'application est lente
-- **Effacez le cache** du navigateur
-- **Fermez les onglets inutiles**
-- **Utilisez un navigateur moderne** (Chrome, Firefox, Edge, Safari)
-
----
-
-## Questions Fréquentes
-
-### Q : Puis-je utiliser Passkeys sur mon téléphone ?
-**R** : Oui ! Passkeys est une application web progressive qui fonctionne sur tous les appareils modernes, y compris les smartphones et tablettes.
-
-### Q : Que se passe-t-il si j'oublie mon mot de passe maître ?
-**R** : Malheureusement, sans votre mot de passe maître, vos données ne peuvent pas être récupérées. C'est une mesure de sécurité essentielle - même nous ne pouvons pas accéder à vos données.
-
-### Q : Mes données sont-elles sécurisées sur vos serveurs ?
-**R** : Oui ! Toutes vos données sont chiffrées côté client avant d'être envoyées à nos serveurs. Nous ne stockons que des données chiffrées et n'avons aucun moyen de les déchiffrer.
-
-L'administrateur peut choisir de conserver ces données chiffrées dans un
-répertoire local ou dans Google Drive ; ce choix ne donne pas au fournisseur
-de stockage la clé de votre coffre-fort.
-
-### Q : Puis-je importer des données depuis d'autres gestionnaires de mots de passe ?
-**R** : Actuellement, Passkeys prend en charge l'importation depuis KeePass. D'autres formats seront ajoutés à l'avenir.
-
-### Q : Combien d'appareils puis-je connecter ?
-**R** : Il n'y a pas de limite au nombre d'appareils que vous pouvez connecter à votre compte Passkeys.
-
-### Q : Que se passe-t-il si je perds mon appareil ?
-**R** : Si vous avez marqué l'appareil comme "sûr", vous devriez révoquer son accès depuis un autre appareil sûr. Vos données restent sécurisées car elles sont chiffrées.
-
-### Q : Puis-je partager des mots de passe avec d'autres personnes ?
-**R** : Actuellement, Passkeys ne prend pas en charge le partage de mots de passe. Cette fonctionnalité est prévue pour les versions futures.
-
-### Q : À quelle fréquence mes données sont-elles sauvegardées ?
-**R** : Passkeys enregistre automatiquement vos modifications lorsque vous êtes en ligne. Vous pouvez également sauvegarder manuellement à tout moment.
-
-### Q : Puis-je utiliser Passkeys sans connexion internet ?
-**R** : Oui ! Une fois que vous avez chargé votre coffre-fort, vous pouvez y accéder et le modifier hors ligne. Les modifications seront synchronisées lorsque vous serez de nouveau en ligne.
-
-### Q : Comment puis-je exporter mes données ?
-**R** : Vous pouvez exporter votre coffre-fort depuis les paramètres. Vos données seront exportées sous forme chiffrée pour une sécurité maximale.
-
----
-
-## Support
-
-Si vous avez besoin d'aide supplémentaire :
-
-- **Consultez notre documentation** : [Lien vers la documentation]
-- **Signalez un problème** : [Lien vers le suivi des problèmes]
-- **Contactez notre équipe** : [Adresse e-mail de support]
-
----
-
-**Note** : Ce guide est mis à jour régulièrement. Pour les dernières fonctionnalités et instructions, consultez toujours la version en ligne la plus récente.
-
----
-
-## Glossaire
-
-- **Chiffrement de bout en bout** : Un système où seul vous pouvez déchiffrer vos données
-- **Mot de passe maître** : Le mot de passe principal utilisé pour déchiffrer votre coffre-fort
-- **Appareil sûr** : Un appareil où les données peuvent être stockées localement
-- **Appareil non sûr** : Un appareil où aucune donnée n'est stockée localement
-- **PWA (Application Web Progressive)** : Une application web qui peut être installée comme une application native
-- **Synchronisation** : Le processus de mise à jour de vos données sur tous vos appareils
+Voir [LISEZ-MOI](https://github.com/ChristianQueinnec/passkeys/blob/main/LISEZ-MOI.md).

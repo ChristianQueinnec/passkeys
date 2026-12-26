@@ -8,8 +8,8 @@ details change.
 ## Design goals
 
 - Keep vault contents and the vault key out of the server's trust boundary.
-- Provide the same workflow online, offline, and on trusted or untrusted
-  devices.
+- Keep an unlocked vault usable when connectivity drops, on trusted or
+  untrusted devices.
 - Make common vault operations quick without hiding important security state.
 - Keep UI components small and keep vault security logic out of components.
 - Make behavior testable through unit tests and Playwright flows.
@@ -39,6 +39,10 @@ merge conflicting vault edits.
                          │ encrypted vault files, logs   │
                          └───────────────────────────────┘
 ```
+
+Vault files go through `server/storage.ts`, which selects the filesystem
+(default) or Google Drive provider. `users.json` and rate-limiter state are
+always local.
 
 The server stores authentication data and encrypted vault snapshots. It may
 handle an explicitly imported unciphered initial vault, but the client marks
@@ -81,10 +85,11 @@ The browser authenticates first, then derives a key from the vault password.
 The server response is preferred; a trusted-device encrypted local copy is a
 fallback when the server cannot be reached. The client then:
 
-- recognizes an unciphered entry array and marks the vault dirty;
+- recognizes an unciphered entry array and marks the vault dirty (this list
+  is not sanitized until it has been saved and reloaded);
 - decrypts ciphered vault data with the derived key;
-- sanitizes the reactive list so plaintext secrets are not unnecessarily
-  exposed in list state;
+- sanitizes the reactive list (`username`, `password`, `site` and `notes`
+  are removed, `has*` flags kept);
 - retains encrypted data for later merging and saving.
 
 An incorrect key or corrupt data produces an explicit user-facing error.
@@ -99,11 +104,25 @@ new dated snapshot, and updates the trusted-device encrypted cache.
 The editor has two deliberate conveniences:
 
 - The username field is an editable native combobox. It suggests only valid
-  email addresses present in at least two *other* entries; arbitrary
-  usernames remain possible.
+  email addresses present in at least `minEmailCount` (3) *other* entries,
+  most used first, compared case-insensitively; arbitrary usernames remain
+  possible.
 - The password generator emits `XXXX-XXXX.XXXX;XXXX=XXXX` using secure random
   letters and digits while excluding visually ambiguous characters such as
   `O`, `0`, `I`, `l`, `1`, and `i`.
+
+### Group renaming
+
+Groups are not stored records: they are derived from the `group` strings.
+`renameGroup` (in `vault/crud.ts`) decrypts the full entries, rewrites the
+path of the group and its descendants, and keeps the modified entries in
+`dirtySecrets` so that no secret is lost at the next save.
+
+### Import and export
+
+Import appends the entries of a JSON array whose `id` is not already present
+(entries without an `id` always count as new). Export produces an unciphered
+KeePass CSV in the browser.
 
 ### User-configurable security delays
 
@@ -112,9 +131,10 @@ The user menu exposes security-delay settings in minutes for the inactivity lock
 ### Synchronization
 
 Synchronization can discard unsaved local changes only after confirmation.
-Background polling reports a newer server snapshot after unlock; it does not
-silently overwrite the current vault. Offline edits remain local until a
-later online save or synchronization.
+Background polling (every 60 s) reports a newer server snapshot after unlock;
+it does not overwrite the current vault. Saving offline only updates the
+local encrypted copy; the user must save again once online, in the same
+unlocked session.
 
 ## Data model
 
@@ -130,9 +150,15 @@ size, and whether the snapshot is ciphered.
 
 - Vault encryption and decryption happen in the browser.
 - The vault key is never sent to the server and is not persisted. Quick unlock asks for a minimum prefix or suffix, and accepts longer input only when it remains an exact valid prefix or suffix of the remembered vault key.
-- Trusted devices may persist an encrypted vault and session information;
-  untrusted devices avoid persistent sensitive storage.
-- A security timeout clears active plaintext and requires unlocking again.
+- The session is a JWT in an HttpOnly, SameSite=Strict cookie (24 h on a
+  trusted device, 2 h otherwise), renewed at each unlock. CSRF tokens are a
+  stateless HMAC of the session ID.
+- The vault key is derived with PBKDF2-SHA-256 (100,000 iterations) and a
+  salt read from `client-settings.json`; data is encrypted with AES-GCM 256.
+- Trusted devices keep the encrypted vault in `localStorage`; untrusted ones
+  in `sessionStorage`.
+- A security timeout (15 min) clears the key and pending edits and requires
+  unlocking again.
 - Clipboard contents are cleared after the configured timeout.
 - Unauthorized API responses clear sensitive client state and return to login.
 - Login credentials are server-hashed; API state-changing requests use CSRF
@@ -161,6 +187,17 @@ API routes under `src/routes/api/` authenticate requests, validate input,
 manage CSRF tokens, and read or write per-user vault snapshots. Shared auth
 and storage helpers should remain server-only. API responses must never
 return plaintext vault secrets or password hashes.
+
+## Known limitations
+
+See "Known gaps" in `AGENTS.md`. The ones with a design impact are:
+
+- `saveVault` re-reads the old ciphertext with the current key, which breaks
+  vault key change. A fix must decrypt with the old key before switching.
+- Filtering works on the sanitized list, hence only on titles and tags.
+- The fixed, shared salt allows one precomputation to target every vault.
+  Moving to a per-vault salt needs a new vault format and a migration.
+- There is no service worker, despite the web manifest.
 
 ## Testing and change guidelines
 

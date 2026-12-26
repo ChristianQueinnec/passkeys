@@ -8,7 +8,7 @@ It automatically synthesizes a local username, generates a secure random passwor
 
 ## Prerequisites
 
-- **Node.js** >= 18 installed.
+- **Node.js** >= 22.13 installed.
 - Dependencies installed in the repository (`npm install`).
 
 The script itself has **zero external npm dependencies** and uses only the Node.js standard library (`node:os`, `node:crypto`, `node:fs`, `node:child_process`, `node:path`).
@@ -90,7 +90,7 @@ By default, the server runs on port **3000**. To run on another port, set the `P
 4. **Initializes Data Storage**:
    - Creates the `data/` directory with restricted permissions (`0700`).
    - Creates `data/users.json` with the generated user credentials (`0600`).
-   - *(Note: Passkeys will automatically hash this password with PBKDF2 on first server startup).*
+   - *(Note: Passkeys will automatically hash this password with scrypt at the first request).*
    - If `data/users.json` already exists from a previous run, the script preserves your existing user accounts and will not overwrite them.
 5. **Starts the Server**:
    - Spawns the web server and prints the access URL: `http://localhost:3000`.
@@ -137,7 +137,7 @@ To remove all traces of local data created by the server and browser:
 
 ### 2. Clear Browser Offline Cache & Storage
 
-Passkeys is a Progressive Web App (PWA) that caches the ciphered vault in browser storage (`localStorage` and Cache API) for offline access:
+Passkeys keeps the ciphered vault in browser storage (`localStorage` on a trusted device, `sessionStorage` otherwise):
 
 1. Open your browser to `http://localhost:3000`.
 2. Open Developer Tools (`F12` or `Ctrl+Shift+I` / `Cmd+Option+I`).

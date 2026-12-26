@@ -5,8 +5,9 @@ A TypeScript utility to convert KeePass CSV exports into a structured JSON forma
 ## Features
 
 - Converts KeePass CSV export format to JSON
-- Processes group hierarchies into tags
-- Filters out archived entries
+- Keeps the group path and also copies it into tags
+- Filters out archived and Recycle Bin entries
+- Adds a first `Passkeys` entry recording the conversion date
 - Parses dates to Unix timestamps
 - Handles CSV quoting and escaping properly
 - Comprehensive test suite using Jasmine
@@ -58,7 +59,7 @@ Each entry is converted to:
 
 ```json
 {
-  "group": "keepass/Work/Email",
+  "group": "Work/Email",
   "title": "Gmail Account",
   "username": "user@example.com",
   "password": "mypassword123",
@@ -72,7 +73,7 @@ Each entry is converted to:
 
 ## Tag Processing Rules
 
-- Lines containing `keepass/Archive/` are ignored
+- Entries under `keepass/Archive` or a `Recycle Bin` are ignored
 - The `keepass` prefix is removed from groups
 - Group paths are split by `/` into individual tags
 - Example: `keepass/Work/Email` → `["Work", "Email"]`

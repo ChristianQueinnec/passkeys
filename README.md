@@ -1,430 +1,211 @@
 # Passkeys
 
-A secure, modern web application for managing passwords and sensitive information, inspired by KeePass but designed as a web-first Progressive Web App (PWA).
+A web password manager inspired by KeePass. Vaults are encrypted and
+decrypted in the browser; the server only stores them.
 
----
+This is a personal project. Read [Known limitations](#known-limitations)
+before trusting it with real data.
 
-## 📋 Table of Contents
+## Features
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Architecture](#architecture)
-- [Technology Stack](#technology-stack)
-- [Getting Started](#getting-started)
-- [Security Model](#security-model)
-- [API Reference](#api-reference)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Documentation](#documentation)
-- [Project History](#project-history)
+- Entries with title, group, username, password, URL, tags and Markdown notes
+- Folder view (nested groups, drag and drop, group renaming) and list view
+- Filtering, username suggestions, password generator
+- Copy with automatic clipboard clearing (10 s)
+- Inactivity lock and quick unlock, with configurable delays
+- Versioned vaults on the filesystem or Google Drive
+- Trusted / untrusted device modes, offline fallback for an open session
+- JSON import, KeePass CSV export
+- English and French interface
 
----
+## Technology
 
-## Overview
+Svelte 5, SvelteKit (`adapter-node`), TypeScript, Vite, Web Crypto API, pino,
+Vitest and Playwright.
 
-Passkeys solves the cross-platform limitations of traditional password managers like KeePass by providing a web-based solution that works consistently across all platforms (macOS, Linux, Windows, Android, iOS) while maintaining strong security through client-side encryption.
+## Getting started
 
-### Why Passkeys?
-
-- **Platform Independence**: Works identically on any modern browser
-- **End-to-End Encryption**: Your vault is encrypted client-side; the server never sees your data
-- **Offline Capable**: Access your passwords even without internet connectivity
-- **Progressive Web App**: Install as a native-like app on any device
-- **Open Source**: Built with modern, maintainable technologies
-
----
-
-## Key Features
-
-### 🔐 Security First
-
-- **End-to-End Encryption (E2EE)**: All sensitive data encrypted in browser using AES-GCM
-- **Client-Side Cryptography**: Vault key never transmitted to server
-- **JWT Authentication**: Secure token-based authentication with automatic expiration
-- **Input Sanitization**: Comprehensive validation of all API inputs to prevent injection attacks
-- **Security Timeouts**: Auto-clears decrypted data after 60 seconds of inactivity
-- **Clipboard Protection**: Copied passwords auto-cleared after 10 seconds
-- **CSRF Protection**: Token-based protection for all state-changing operations
-- **Password Hashing**: Server-side scrypt hashing for authentication credentials
-- **Safe/Unsafe Device Modes**: Configurable persistence based on device trust level
-- **Configurable Security Delays**: Set inactivity-lock and quick-unlock durations in minutes; trusted devices persist them locally
-
-### 📱 Progressive Web App
-
-- **Installable**: Add to home screen on any device
-- **Offline Mode**: Full functionality without internet connection
-- **Background Sync**: Automatic detection of newer vault versions
-- **Responsive Design**: Optimized for mobile, tablet, and desktop
-- **Service Worker**: Efficient caching and offline support
-
-### 🗂️ Flexible Organization
-
-- **Hierarchical Folders**: Organize entries with nested folder structures
-- **Flat List View**: Quick filtering across all entries
-- **Toggle Views**: Switch between folder tree and flat list views
-- **Drag & Drop**: Move entries between folders (folder view)
-- **Smart Filtering**: Search across all fields (title, username, site, tags, notes)
-- **Tagging System**: Add multiple tags for flexible categorization
-
-### 🔄 Synchronization
-
-- **Multi-Device Support**: Sync encrypted vaults across devices
-- **Version History**: Maintain and restore previous vault versions
-- **Conflict Detection**: Alerts when newer version exists on server
-- **Automatic Polling**: Background checks for updates every 60 seconds
-- **Offline Queue**: Changes saved locally and synced when online
-
-### 🎨 Modern User Experience
-
-- **Clean Interface**: Minimalist design focused on usability
-- **Quick Actions**: One-click copy for usernames and passwords
-- **Site Integration**: Direct links to login pages
-- **Visual Feedback**: Clear indicators for offline mode, dirty state, sync status
-- **Dismissible Feedback**: Toast warnings and errors can be closed with their close button
-- **Keyboard Shortcuts**: Efficient navigation and actions
-- **Consistent Styling**: Unified button design with proper visual hierarchy
-- **Entry Editing Assistance**: Generate strong, readable passwords and reuse frequently used email addresses through the username combobox
-
----
-
-## Architecture
-
-Passkeys follows a client-server architecture with clear separation of concerns:
-
-### Server Side (`/src/routes/api/*`)
-
-The server provides a RESTful API for vault management:
-
-- **Authentication**: Username/password login with JWT tokens
-- **Vault Storage**: Encrypted vault files stored per user
-- **Version Management**: Maintains history of vault revisions with timestamps
-- **Static Delivery**: Serves client application at root path
-- **Security**: CSRF protection, rate limiting, secure headers
-
-**Key Principle**: The server has zero knowledge of vault contents. All encryption/decryption happens client-side.
-
-### Client Side (`/src/lib/components/*`)
-
-The client is a Svelte 5 application with reactive state management:
-
-- **Authentication Flow**: Login → Unlock vault with encryption key
-- **Vault Management**: Load → Decrypt → Edit → Encrypt → Save
-- **Two View Modes**:
-  - **Folder Dashboard**: Hierarchical navigation with folder tree
-  - **List Dashboard**: Flat filtered list of all entries
-- **Composable Architecture**: Reusable stores for vault logic, security, and sync
-
-### Data Flow
-
-```
-User Login
-    ↓
-Server Authentication (JWT token issued)
-    ↓
-Fetch Encrypted Vault from Server
-    ↓
-User Provides Vault Key (passphrase)
-    ↓
-Client-Side Decryption (AES-GCM)
-    ↓
-Edit Vault Entries in Memory
-    ↓
-Client-Side Encryption (AES-GCM)
-    ↓
-Save Encrypted Vault to Server
-    ↓
-Server Stores Encrypted File (no decryption)
-```
-
----
-
-## Technology Stack
-
-### Frontend
-
-- **Svelte 5**: Modern reactive framework with Runes API
-- **TypeScript**: Type-safe development
-- **SvelteKit**: Full-stack framework with routing
-- **Web Crypto API**: Browser-native encryption (AES-GCM)
-
-### Backend
-
-- **SvelteKit**: Server-side API routes
-- **Node.js**: Runtime environment
-- **Configurable storage**: local filesystem or Google Drive for vault files
-- **Local server data**: JSON-based user credentials and rate-limit state
-- **bcrypt**: Secure password hashing
-
-### Testing
-
-- **Vitest**: Fast unit testing with excellent Svelte support
-- **Playwright**: End-to-end testing for UI flows
-- **93+ Tests**: Comprehensive coverage of vault scenarios
-
-### Deployment
-
-- **Docker**: Containerized deployment
-- **Docker Compose**: Multi-container orchestration
-- **PWA**: Service worker for offline functionality
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 20+
-- npm or pnpm
-
-### Installation
+You need Node.js 22.13 or newer.
 
 ```bash
-# Clone repository
-git clone https://github.com/yourusername/Passkeys.git
-cd Passkeys
-
-# Install dependencies
+git clone https://github.com/ChristianQueinnec/passkeys.git
+cd passkeys
 npm install
+node scripts/quickstart.mjs      # creates data/users.json if absent
 ```
 
-### Development
+Open the printed URL (`http://localhost:3000`). The vault key you type the
+first time becomes the key of your vault. See
+[scripts/quickstart-README.md](scripts/quickstart-README.md).
+
+To run a production build instead:
 
 ```bash
-# Start development server
-npm run dev
-
-# Open browser to http://localhost:5173
+npm run build
+make run      # WARNING: overwrites data/users.json and .env
 ```
 
-### Initial Setup
+`make run` uses `scripts/init.sh`, which needs the `uuid` and `openssl`
+commands. Afterwards restart with `npm run preview`.
 
-1. Create `data/users.json` (required for both storage providers):
+### Manual setup
+
+`data/users.json`:
+
 ```json
-[
-  {
-    "username": "admin",
-    "password": "your-password-here"
-  }
-]
+[ { "username": "alice", "password": "at-least-8-characters" } ]
 ```
 
-2. Passwords will be automatically hashed on first server read
+Usernames are limited to `a-z 0-9 . _ @ -`; login passwords need 8 characters.
+A password without a `:` is taken as clear text and replaced by a scrypt hash
+(`salt:hash`) at the first request.
 
-3. With the default filesystem provider, create an initial vault (optional) in `data/admin/`:
-```json
-[
-  {
-    "title": "Example Entry",
-    "username": "user@example.com",
-    "password": "secret",
-    "site": "https://example.com",
-    "group": "Personal/Email",
-    "tags": ["test"],
-    "notes": "Sample entry",
-    "created": 1563434379,
-    "modified": 1563434380
-  }
-]
+```
+data/users.json
+data/rate-limiter-stats.json
+data/alice/2026-07-09T14-59-33-577Z-1a2b3c4d.vault
 ```
 
-4. Vault will be encrypted on first client download
+To bootstrap a vault, put in `data/alice/` a `.vault` file holding a
+non-empty array of entries (only `title` is mandatory). It is flagged in the
+history; save it from the browser (it gets encrypted), then delete the
+unciphered file.
 
----
+### Importing from KeePass
 
-## Security Model
+Export from KeePass as CSV, then:
 
-### Encryption Details
-
-- **Algorithm**: AES-GCM (256-bit)
-- **Key Derivation**: PBKDF2 with 100,000 iterations
-- **IV**: Random 12-byte initialization vector per encryption
-- **Salt**: Random 16-byte salt per vault key
-
-### Storage Model
-
-**Server Side:**
-- Encrypted vault JSON files in `data/{username}/`
-- Hashed passwords in `data/users.json`
-- No decryption keys stored anywhere
-
-**Client Side (Safe Device):**
-- Encrypted vault in IndexedDB/localStorage
-- Session JWT in memory only
-- Vault key never persisted
-
-**Client Side (Unsafe Device):**
-- Nothing persisted
-- All data cleared on page close
-- Session only
-
-### Security Features
-
-1. **Memory Clearing**: After 60s inactivity, decrypted data removed from memory
-2. **Clipboard Clearing**: Copied passwords cleared after 10s
-3. **CSRF Tokens**: All state-changing requests protected
-4. **Secure Headers**: CSP, HSTS, X-Frame-Options configured
-5. **Password Visibility**: Toggle to temporarily reveal passwords
-6. **Explicit Device Trust**: Users mark devices as safe/unsafe
-
----
-
-## API Reference
-
-### Authentication
-
-**POST /api/login**
-```json
-Request:  { "username": "user", "password": "pass" }
-Response: { "token": "jwt-token-here" }
+```bash
+cd KeePass2Passkeys && npm install
+npm run convert -- ../pass.csv ../data/alice/init.vault
 ```
 
-**POST /api/logout**
-```json
-Response: { "success": true }
-```
+Delete `pass.csv`, open the vault, save it, and delete `init.vault` from the
+history.
 
-### Vault Management
+## Security model
 
-**GET /api/vault**
-```
-Headers: Authorization: Bearer {token}
-Response: Encrypted vault JSON
-```
+| Item | Implementation |
+|---|---|
+| Vault encryption | AES-GCM 256, random 12-byte IV per save |
+| Key derivation | PBKDF2-SHA-256, 100,000 iterations, salt from `static/client-settings.json` |
+| Login passwords | scrypt with a random salt |
+| Session | JWT in an HttpOnly, SameSite=Strict cookie (Secure in production): 24 h trusted, 2 h otherwise |
+| CSRF | HMAC token sent in `X-CSRF-Token` |
+| Login throttling | growing delay, 15 min block after 5 failures per IP |
+| Limits | 10 MiB per request and per vault |
 
-**POST /api/vault**
-```json
-Headers: 
-  Authorization: Bearer {token}
-  X-CSRF-Token: {csrf-token}
-Body: { "content": "encrypted-vault-data" }
-Response: { "success": true, "date": "ISO-timestamp" }
-```
+The vault key is never sent to the server nor stored persistently. A trusted
+device keeps the encrypted vault in `localStorage` (also after logout); an
+untrusted one keeps it in `sessionStorage`.
 
-**GET /api/vault/history**
-```
-Headers: Authorization: Bearer {token}
-Response: [{ "filename": "...", "date": "..." }]
-```
+**Never change `masterPasswordSalt` or `pbkdf2Iterations`** once vaults
+exist: they could no longer be decrypted.
 
-**DELETE /api/vault/history**
-```json
-Headers:
-  Authorization: Bearer {token}
-  X-CSRF-Token: {csrf-token}
-Body: { "filename": "vault-timestamp.json" }
-Response: { "success": true }
-```
+### Client settings
 
-### User Management
+`static/client-settings.json` (copied into the build):
 
-**POST /api/user/password**
-```json
-Headers:
-  Authorization: Bearer {token}
-  X-CSRF-Token: {csrf-token}
-Body: { "oldPassword": "...", "newPassword": "..." }
-Response: { "success": true }
-```
+| Key | Default |
+|---|---|
+| `inactivityTimeout` | 15 min |
+| `quickUnlockTimeout` | 60 min |
+| `clipboardTimeout` | 10 s |
+| `passwordRevealTimeout` | 5 s |
+| `pollForUpdatesInterval` | 60 s |
+| `minEmailCount` | 3 |
 
-**GET /api/csrf**
-```
-Headers: Authorization: Bearer {token}
-Response: { "csrfToken": "random-token" }
-```
+Server limits, rate limiting and data file names are in
+`src/lib/server/server-settings.json`.
 
----
+## Known limitations
+
+- **Changing the vault key does not work on a saved vault.** The save fails,
+  although a success message also appears. Keep using the old key (reload
+  the page first).
+- The filter searches titles and tags only (except in a not yet saved
+  imported vault).
+- No service worker: the page cannot be loaded or reloaded without network.
+- Offline changes must be saved again once online; reloading or locking
+  before that loses them.
+- The inactivity lock discards unsaved changes.
+- All users and vaults share the same PBKDF2 salt.
+- History versions can be listed and deleted, not restored or downloaded.
+
+## API
+
+All routes except login need the session cookie. "CSRF" routes also need the
+`X-CSRF-Token` header.
+
+| Route | CSRF | Purpose |
+|---|---|---|
+| `POST /api/login` | | `{username, password, trustDevice}` → `{username, csrfToken}` and cookie |
+| `POST /api/logout` | yes | clear the cookie |
+| `POST /api/renew` | yes | renew the session |
+| `GET /api/session` | | `{username}` |
+| `GET /api/csrf` | | `{csrfToken}` |
+| `GET /api/vault` | | latest vault (404 if none) |
+| `POST /api/vault` | yes | `{content: "<vault as JSON string>"}` → `{success, filename}` |
+| `GET /api/vault/metadata` | | `{mtime}` of the latest vault |
+| `GET /api/vault/history` | | `[{name, size, mtime, isCiphered}]` |
+| `DELETE /api/vault/history?filename=…` | yes | delete one version |
+| `POST /api/user/password` | yes | `{oldPassword, newPassword}` |
+
+A saved vault reads `{ "date": "…", "data": { "iv": "…", "cipher": "…" } }`.
+`/api/test/*` answers 404 unless `NODE_ENV=test`.
 
 ## Testing
 
-Passkeys includes comprehensive test coverage:
-
-### Test Categories
-
-1. **Vault Situations** (56 tests)
-   - Safe/unsafe device scenarios
-   - Online/offline modes
-   - Synchronization conflicts
-   - Version management
-
-2. **Authentication** (15 tests)
-   - Login flows
-   - Session management
-   - Token validation
-
-3. **Cryptography** (10 tests)
-   - Encryption/decryption
-   - Key derivation
-   - Error handling
-
-4. **Security** (12 tests)
-   - CSRF protection
-   - Clipboard clearing
-   - Memory timeouts
-
-### Running Tests
-
 ```bash
-# All tests
-npm run tests
-
-# Unit tests only
-npm test
-
-# E2E tests only
-npm run test:e2e
-
-# Vault-specific tests
-npm run test:vault
+npm run check          # Svelte and TypeScript diagnostics
+npm run test:unit
+npm run test:scripts
+npm run test:e2e       # WARNING: erases the content of data/
+npm run tests          # everything
 ```
 
-### Test Documentation
-
-- [tests/README.md](tests/README.md) - Complete testing guide
-- [tests/VAULT_TESTS.md](tests/VAULT_TESTS.md) - Vault test scenarios
-- [tests/QUICK_REFERENCE.md](tests/QUICK_REFERENCE.md) - Quick command reference
-- [tests/ARCHITECTURE.md](tests/ARCHITECTURE.md) - Test architecture diagrams
-
----
+The end-to-end run starts with `scripts/init.sh -t`, which removes user
+vaults and overwrites `users.json` in `data/`. Never run it on real data.
+`make run.tests` also creates a git tag on success. See
+[tests/README.md](tests/README.md).
 
 ## Deployment
 
-### Docker Deployment
+### Docker
+
+The image listens on port 3000, stores data in `/app/data` and reads the JWT
+secret from the file named by `JWT_SECRET_FILE`.
 
 ```bash
-# Build image
-docker build -t passkeys .
-
-# Run container
-docker run -p 5173:5173 -v ./data:/app/data passkeys
+make create.container      # needs buildx and pandoc
+openssl rand -hex 32 > jwt_secret.password
+docker run -p 3000:3000 \
+  -v "$PWD/data:/app/data" \
+  -v "$PWD/jwt_secret.password:/run/secrets/jwt_secret:ro" \
+  -e JWT_SECRET_FILE=/run/secrets/jwt_secret \
+  passkeys:$(cat passkeys.tag)
 ```
 
-### Docker Compose
+The secret file and `data/` must be readable by the UID used at build time.
 
-```bash
-# Build and run
-docker compose up --build
+The provided `docker-compose.yml` is the author's production setup (private
+registry, external network `snipnet`, `./realdata` volume); adapt it.
 
-# Run in background
-docker compose up -d
+### Environment
 
-# Stop
-docker compose down
-```
+| Variable | Use |
+|---|---|
+| `JWT_SECRET` | required in production (set by the Docker entrypoint) |
+| `JWT_SECRET_FILE` | Docker only: file holding the secret |
+| `PORT` | port of `node build` |
+| `ADDRESS_HEADER`, `XFF_DEPTH` | real client IP behind a proxy |
+| `STORAGE_PROVIDER` | `filesystem` (default) or `google-drive` |
+| `GOOGLE_DRIVE_*` | see below |
 
-### Configuration
+Use HTTPS. Behind a reverse proxy, set `ADDRESS_HEADER=x-forwarded-for`,
+otherwise all clients share the proxy's address for login throttling.
 
-Set environment variables in `docker-compose.yml` or `.env`:
-
-```bash
-PORT=5173
-NODE_ENV=production
-DATA_DIR=/app/data
-STORAGE_PROVIDER=filesystem
-```
-
-Vault storage can be moved from the server filesystem to Google Drive. Set
-`STORAGE_PROVIDER=google-drive` and provide an OAuth refresh-token
-configuration:
+### Google Drive storage
 
 ```bash
 STORAGE_PROVIDER=google-drive
@@ -434,111 +215,20 @@ GOOGLE_DRIVE_CLIENT_SECRET=...
 GOOGLE_DRIVE_REFRESH_TOKEN=...
 ```
 
-`GOOGLE_DRIVE_ACCESS_TOKEN` may be used for short-lived development sessions,
-but a refresh token is recommended for production. The Drive account must
-have access to the configured parent folder. Passkeys creates one folder per
-user and stores each vault revision as a `.vault` file. The server still keeps
-`users.json` and rate-limit state locally; only vault files use the selected
-provider.
-
-### Production Considerations
-
-1. **HTTPS Required**: Always use TLS in production
-2. **Secure local data**: Restrict permissions on `data/`, which still contains
-   authentication data even when vaults use Google Drive
-3. **Regular Backups**: Back up the local data directory and the configured
-   Google Drive folder, according to the selected provider
-4. **Rate Limiting**: Implement request rate limits
-5. **Monitoring**: Log authentication attempts and errors
-
----
+`GOOGLE_DRIVE_ACCESS_TOKEN` can replace the refresh token for short tests.
+One folder is created per user. `users.json` stays local, so back up both.
 
 ## Documentation
 
-### User Documentation
+- [user-guide.md](user-guide.md), [guide-utilisateur.md](guide-utilisateur.md):
+  user guides (`make generate.doc` rebuilds their HTML in `static/`)
+- [LISEZ-MOI.md](LISEZ-MOI.md): French introduction
+- [DESIGN.md](DESIGN.md): architecture and security boundaries
+- [AGENTS.md](AGENTS.md): specification, rules, known gaps
+- [ProjectNotes/](ProjectNotes/): historical development notes
 
-- [user-guide.md](user-guide.md) - Complete user guide with screenshots
-- [VISUAL_GUIDE.md](VISUAL_GUIDE.md) - Visual architecture and UI guide
+## History and license
 
-### Technical Documentation
-
-- [AGENTS.md](AGENTS.md) - Original project specification and requirements
-- [DESIGN.md](DESIGN.md) - Current architecture and design boundaries
-- [CLAUDE.md](CLAUDE.md) - Alternative project description
-- [CSRF_PROTECTION.md](CSRF_PROTECTION.md) - CSRF implementation details
-- [INPUT_SANITIZATION.md](INPUT_SANITIZATION.md) - Input validation and sanitization guide
-- [HIERARCHICAL_DASHBOARD.md](HIERARCHICAL_DASHBOARD.md) - Folder view implementation
-
-### Style Guides
-
-- [BUTTON_STYLES.md](BUTTON_STYLES.md) - Button styling reference
-- [COMPOSABLES_GUIDE.md](COMPOSABLES_GUIDE.md) - Using composable stores
-
-### Development Documentation
-
-- [REFACTORING_COMPLETE.md](REFACTORING_COMPLETE.md) - Refactoring history
-- [VAULT_TESTING_SUMMARY.md](VAULT_TESTING_SUMMARY.md) - Test implementation summary
-- [questions.md](questions.md) - Development Q&A log
-
----
-
-## Project History
-
-Passkeys was developed collaboratively with AI assistance (Anthropic Claude, Antigravity, Codex, Mistral) to explore modern web development practices and AI-assisted coding.
-
-### Development Approach
-
-- **Iterative Development**: Features added incrementally with testing
-- **AI-Assisted**: Claude helped with architecture, implementation, and testing
-- **Manual Refinements**: Some CSS and minor JavaScript adjustments done manually
-- **Documentation First**: Comprehensive docs written alongside code
-
-### Key Milestones
-
-1. Initial implementation with basic vault management
-2. Added hierarchical folder organization
-3. Implemented comprehensive security features
-4. Developed PWA capabilities with offline support
-5. Created extensive test suite (93+ tests)
-6. Refactored to composable architecture
-7. Added CSRF protection and security hardening
-
-### Contributing
-
-While this project was primarily a learning exercise, contributions are welcome:
-
-1. Fork the repository
-2. Create a feature branch
-3. Add tests for new features
-4. Submit a pull request with clear description
-
----
-
-## License
-
-This project is licensed under the GPL-3.0 License - see the [gpl-3.0.txt](gpl-3.0.txt) file for details.
-
----
-
-## Acknowledgments
-
-- Built with assistance from Anthropic's Claude AI
-- Inspired by KeePass and KeePassXC
-- Thanks to the Svelte and SvelteKit communities
-
----
-
-## Support
-
-- **Issues**: Report bugs via GitHub Issues
-- **Questions**: See [questions.md](questions.md) for common questions
-- **Documentation**: Check the docs/ directory for detailed guides
-
----
-
-**Note**: This is a personal project designed for learning and exploration. While security best practices have been followed, please review the code thoroughly before using for sensitive data in production environments.
-tation**: Check the docs/ directory for detailed guides
-
----
-
-**Note**: This is a personal project designed for learning and exploration. While security best practices have been followed, please review the code thoroughly before using for sensitive data in production environments.
+Developed with AI assistants (Claude, Antigravity, Codex, Mistral) after an
+idea of [Manuel Serrano](https://www-sop.inria.fr/members/Manuel.Serrano/).
+Licensed under [GPL-3.0](gpl-3.0.txt).

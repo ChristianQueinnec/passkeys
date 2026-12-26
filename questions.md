@@ -2180,7 +2180,42 @@ fix these deprecation warnings while in 'npm run test:e2e':
 
 ## 159 Verifications
 
-update files AGENTS.md, CLAUDE.md, DESIGN.md, and user guides.
+update files AGENTS.md, CLAUDE.md, DESIGN.md, user guides and other
+important documentation files according to the current state of the
+Passkeys project.
+
+```
+I'll start by looking at the project's current code and documentation, so the updates match what's really there.
+
+The review is done, and the code differs from the docs in several important places. I'm writing the updates now, describing what the code actually does and marking the gaps as known issues.
+
+I've updated the documentation to match the code. While reading it I found a bug you should know about first.
+
+**Changing the vault key fails on a saved vault.** The app switches to the new key before decrypting the old vault, so the save aborts, yet a success message still appears. The old key remains the valid one. The existing test misses this because it changes the key before the vault has ever been saved. I found this by reading the code and haven't reproduced it in a running app.
+
+**Other gaps, now listed as known limitations:**
+- Search only matches titles and tags on a saved vault, not username, URL or notes.
+- There's no service worker, so the app can't be loaded or reloaded offline.
+- The inactivity lock discards unsaved changes, and so does reloading before offline edits are saved online.
+- All users share the same key-derivation salt.
+- History versions can be deleted but not restored or downloaded.
+
+**Updated files:**
+- **Project docs:** `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `README.md`, `LISEZ-MOI.md`
+- **User guides:** `user-guide.md`, `guide-utilisateur.md`
+- **Others:** `tests/README.md`, `.env.example`, and the quickstart and KeePass converter READMEs
+
+**Choices to check:**
+- `CLAUDE.md` was an outdated copy of the spec, so it now imports `AGENTS.md` and adds a few working rules.
+- `AGENTS.md` said usernames are suggested after use in two other entries. The setting is 3, so I changed the text; if you meant 2, change `minEmailCount` instead.
+- The user guides are much shorter, because several described features that don't exist, such as sign-up and a "New folder" button.
+
+**Still to do on your side:**
+- Run `make generate.doc` to rebuild the in-app HTML guides, which still show the old text.
+- I couldn't run commands on your machine, so I ran no tests or Svelte check and left the version at 0.1.34. **The end-to-end tests erase `data/`**, so run them only where it holds nothing real.
+
+I didn't review the other Markdown files in `tests/`, the notes in `ProjectNotes/` or the converter's `CLAUDE.md`. I'd fix the vault key bug next, with a test that saves the vault before changing the key.
+```
 
 
 
@@ -2209,5 +2244,3 @@ hide better the vault password, re-ciphering it regularly
 Instrument the code to measure the duration of the deciphering of the
 vault and print it in the console.
 
-
-change the name of a group

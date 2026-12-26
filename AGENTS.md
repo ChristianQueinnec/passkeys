@@ -20,6 +20,15 @@ The server side will offer an API (prefixed by `/api/`)
 - to put a revised vault associated to the authenticated user,
 - to remove a vault based on its date of recording.
 
+The implemented routes also cover logout, session lookup, token renewal,
+CSRF tokens, the date of the latest vault (`/api/vault/metadata`) and
+changing the login password. `/api/test/*` routes exist only when
+`NODE_ENV=test`. See `README.md` for the full table.
+
+Vault files are stored on the local filesystem (default) or in Google
+Drive (`STORAGE_PROVIDER=google-drive`). `users.json` and the rate-limiter
+state always stay local.
+
 The default url of the server side (the `/` url) will deliver the
 code of the client side.
 
@@ -53,7 +62,8 @@ will be ultimately deployed as a Docker container mounting the `data`
 directory where are stored information files.
 
 The `Passkeys` webapp can be installed as a PWA (Progressive Web
-Application) with its appropriate favicon. Full internationalization
+Application) with its appropriate favicon (there is a manifest and icons,
+but no service worker yet, see "Known gaps"). Full internationalization
 is provided for English and French users.
 
 ## Client side
@@ -100,9 +110,22 @@ is also provided. Entries may be dragged and dropped onto folders in
 order to group related vault entries.
 
 Vault entries may be individually managed that is, removed or edited.
-When editing an entry, the username field is an editable combo box. It suggests only syntactically valid email addresses used by at least two other vault entries; a different username may still be entered manually. The password field provides a generator producing passwords in the form `XXXX-XXXX.XXXX;XXXX=XXXX`, using random alphanumeric characters while avoiding visually ambiguous characters such as `O`, `0`, `I`, `l`, `1`, and `i`.
+When editing an entry, the username field is an editable combo box. It suggests only syntactically valid email addresses used by at least three other vault entries (`minEmailCount` in `static/client-settings.json`); a different username may still be entered manually. The password field provides a generator producing passwords in the form `XXXX-XXXX.XXXX;XXXX=XXXX`, using random alphanumeric characters while avoiding visually ambiguous characters such as `O`, `0`, `I`, `l`, `1`, and `i`.
 When the vault is modified, propose a button to save it on the
 server after ciphering it.
+
+In folder view, any group except the root can be renamed. The rename applies
+to its subgroups, merges with an existing group of the same name (after a
+warning) and must preserve the encrypted fields of the entries.
+
+Notes are rendered as sanitized Markdown. The user menu gives access to:
+login password change, synchronization, security delays, vault key change,
+JSON import, KeePass CSV export (unciphered), help, about and logout.
+
+After inactivity (15 minutes by default) the vault is locked. For a limited
+time (60 minutes by default) a quick unlock accepts the first or last
+characters of the vault key. Both delays are user-configurable.
+Copied values are cleared from the clipboard after 10 seconds.
 
 Transient toast warnings and other toast messages can be closed explicitly with their close button; persistent status notices remain visible while their condition applies.
 
@@ -118,6 +141,24 @@ directory and add scripts entries in `package.json`.
 
 After a prompt is successfully complete, run all tests to avoid
 regression, also run Svelte check diagnostics.
+
+## Known gaps
+
+These are differences between this specification and the code. Do not
+document them as working features.
+
+- **Changing the vault key fails on an already saved vault**: the new key is
+  installed before the old ciphertext is decrypted, so the save is aborted
+  although a success toast appears.
+- The filter only matches titles and tags of a ciphered vault, because
+  `username`, `site` and `notes` are stripped from the in-memory list.
+- No service worker: the application cannot be loaded or reloaded offline.
+- Offline changes are not synchronized automatically and are lost on reload
+  or lock.
+- The inactivity lock discards unsaved changes.
+- The PBKDF2 salt is the same for every user (`masterPasswordSalt`).
+- History only lists and deletes; no version can be restored or downloaded.
+- Dates are displayed in the locale format rather than ISO.
 
 ## graphify
 
