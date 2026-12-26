@@ -1,3 +1,7 @@
+---
+title: "User Guide"
+---
+
 # Passkeys User Guide
 
 **Version 0.2.0** | January 2025

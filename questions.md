@@ -2177,6 +2177,14 @@ fix these deprecation warnings while in 'npm run test:e2e':
 
 
 
+
+## 159 Verifications
+
+update files AGENTS.md, CLAUDE.md, DESIGN.md, and user guides.
+
+
+
+
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss
 
 Typing in an input field should also close displayed temporary warnings.
