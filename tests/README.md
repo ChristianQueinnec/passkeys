@@ -51,7 +51,5 @@ clipboard delays and lengthens the inactivity lock.
 
 ## Coverage gaps
 
-- `vault_password_change.spec.ts` changes the key before the vault is ever
-  saved, so it misses the failure on a saved vault.
 - `filter.spec.ts` filters on titles only, so it does not show that username,
   URL and notes are not searched.

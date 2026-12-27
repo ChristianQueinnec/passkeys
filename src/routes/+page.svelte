@@ -205,15 +205,12 @@
         await vault.synchronizeVault();
     }
 
-    async function handleVaultPasswordChange(newKey: CryptoKey) {
-        encryptionKey.set = newKey;
-        await tick();
-        // Force save to re-encrypt with new key
-        // We pass true to save to server as well
-        await vault.saveVault(true);
-        // Show success logic if needed (modal handles success callback then close)
-        // Check if save was successful? saveVault handles errors with alerts.
-        // Alert user of success
+    async function handleVaultPasswordChange(newKey: CryptoKey, newPassword: string) {
+        if (!(await vault.changeVaultKey(newKey))) {
+            throw new Error(i18n.t("vault.password_change_failed"));
+        }
+        // Quick unlock must now rely on the new vault key.
+        vault.rememberMasterPassword(newPassword);
         toasts.success(i18n.t("vault.password_changed"));
     }
 

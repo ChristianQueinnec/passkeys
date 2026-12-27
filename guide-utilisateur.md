@@ -97,17 +97,14 @@ Cliquez sur votre nom :
 - **Changer le mot de passe de connexion**
 - **Synchroniser avec le serveur**
 - **Délais de sécurité**
-- **Changer le mot de passe du coffre** : voir l'avertissement ci-dessous
+- **Changer le mot de passe du coffre** : saisissez la clé actuelle, puis deux
+  fois la nouvelle. Une connexion au serveur est nécessaire. Les anciennes
+  versions de l'historique restent chiffrées avec l'ancienne clé.
 - **Importer un coffre** : ajoute les entrées d'un fichier JSON. Importer
   deux fois le même fichier peut créer des doublons. Enregistrez ensuite.
 - **Exporter vers KeePass** : télécharge un fichier CSV. **Il contient tous
   vos mots de passe en clair** ; détruisez-le après usage.
 - **Aide & Documentation**, **À propos de Passkeys**, **Se déconnecter**
-
-> **Attention :** le changement de clé du coffre échoue actuellement sur un
-> coffre déjà enregistré, bien qu'un message de succès s'affiche. N'oubliez
-> pas l'ancienne clé : elle reste la seule valable. Rechargez la page avant
-> toute autre action.
 
 ## Hors ligne
 

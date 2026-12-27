@@ -192,8 +192,10 @@ return plaintext vault secrets or password hashes.
 
 See "Known gaps" in `AGENTS.md`. The ones with a design impact are:
 
-- `saveVault` re-reads the old ciphertext with the current key, which breaks
-  vault key change. A fix must decrypt with the old key before switching.
+- `saveVault` decrypts the old ciphertext with the current key, so it cannot
+  be used to change keys: `changeVaultKey` (in `vault/core.ts`) decrypts with
+  the old key, uploads, and only then installs the new one. It requires the
+  server to be reachable.
 - Filtering works on the sanitized list, hence only on titles and tags.
 - The fixed, shared salt allows one precomputation to target every vault.
   Moving to a per-vault salt needs a new vault format and a migration.

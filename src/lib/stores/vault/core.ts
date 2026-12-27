@@ -171,6 +171,41 @@ export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
         }
     }
 
+    /**
+     * Re-encrypt the vault with a new key and upload it. The current key and
+     * the pending edits are replaced only once the server has the new version.
+     */
+    async function changeVaultKey(newKey: CryptoKey): Promise<boolean> {
+        // Offline, only the local copy would change: the server would keep the old key.
+        if (state.isLoading || state.offlineMode) return false;
+
+        try {
+            // Must run while the current key is still installed.
+            const items = await crypto.getDecryptedItems();
+            const payload = {
+                date: new Date().toISOString(),
+                data: await encrypt(JSON.stringify(items), newKey),
+            };
+            await api.saveVault(JSON.stringify(payload));
+
+            // Do not put a key back if the vault was locked during the upload.
+            if (state.encryptionKey.isSet) state.encryptionKey.set = newKey;
+            state.encryptedVaultData = payload.data;
+            state.lastSavedDate = payload.date;
+            state.isDirty = false;
+            state.dirtySecrets.clear();
+            try {
+                api.storage?.setItem("offline_vault", JSON.stringify(payload));
+            } catch (e) {
+                console.warn("Failed to update offline storage", e);
+            }
+            return true;
+        } catch (e) {
+            console.error("Failed to change the vault key", e);
+            return false;
+        }
+    }
+
     async function synchronizeVault() {
         if (state.isDirty) {
             if (!confirm(i18n.t("vault.sync_discard_confirm"))) {
@@ -215,5 +250,5 @@ export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
         }
     }
 
-    return { loadVault, saveVault, synchronizeVault, importItems };
+    return { loadVault, saveVault, changeVaultKey, synchronizeVault, importItems };
 }

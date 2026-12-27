@@ -203,6 +203,7 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
         // Methods
         loadVault: core.loadVault,
         saveVault: core.saveVault,
+        changeVaultKey: core.changeVaultKey,
         synchronizeVault: core.synchronizeVault,
         openHistory: history.openHistory,
         deleteHistoryItem: history.deleteHistoryItem,

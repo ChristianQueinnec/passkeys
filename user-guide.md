@@ -90,16 +90,14 @@ Click your name:
 - **Change Login Password**
 - **Synchronize with Server**
 - **Security Delays**
-- **Change Vault Password**: see the warning below
+- **Change Vault Password**: enter the current key, then the new one twice. It
+  needs a connection to the server. Older versions in the history remain
+  encrypted with the previous key.
 - **Import Vault**: adds the entries of a JSON file. Importing the same file
   twice may create duplicates. Save afterwards.
 - **Export to Keepass**: downloads a CSV file. **It contains all your
   passwords in clear**; delete it after use.
 - **Help & Documentation**, **About Passkeys**, **Logout**
-
-> **Warning:** changing the vault key currently fails on a saved vault, even
-> though a success message appears. Do not forget your old key: it is still
-> the valid one. Reload the page before doing anything else.
 
 ## Working offline
 

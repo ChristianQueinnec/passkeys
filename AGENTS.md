@@ -147,9 +147,6 @@ regression, also run Svelte check diagnostics.
 These are differences between this specification and the code. Do not
 document them as working features.
 
-- **Changing the vault key fails on an already saved vault**: the new key is
-  installed before the old ciphertext is decrypted, so the save is aborted
-  although a success toast appears.
 - The filter only matches titles and tags of a ciphered vault, because
   `username`, `site` and `notes` are stripped from the in-memory list.
 - No service worker: the application cannot be loaded or reloaded offline.

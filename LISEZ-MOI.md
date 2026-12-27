@@ -54,8 +54,6 @@ depuis l'historique.
 
 ## Limites connues
 
-- Le changement de clé d'un coffre déjà enregistré échoue, malgré le message
-  de succès.
 - La recherche ne porte que sur les titres et les tags.
 - La page ne peut pas être chargée sans réseau.
 - Le verrouillage automatique abandonne les modifications non enregistrées.

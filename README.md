@@ -120,9 +120,6 @@ Server limits, rate limiting and data file names are in
 
 ## Known limitations
 
-- **Changing the vault key does not work on a saved vault.** The save fails,
-  although a success message also appears. Keep using the old key (reload
-  the page first).
 - The filter searches titles and tags only (except in a not yet saved
   imported vault).
 - No service worker: the page cannot be loaded or reloaded without network.

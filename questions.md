@@ -2217,7 +2217,9 @@ I've updated the documentation to match the code. While reading it I found a bug
 I didn't review the other Markdown files in `tests/`, the notes in `ProjectNotes/` or the converter's `CLAUDE.md`. I'd fix the vault key bug next, with a test that saves the vault before changing the key.
 ```
 
+## 160 fix the vault key bug next
 
+fix the vault key bug next
 
 
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss

@@ -16,7 +16,7 @@
     }: {
         isOpen: boolean;
         onClose: () => void;
-        onSuccess: (newKey: CryptoKey) => Promise<void>;
+        onSuccess: (newKey: CryptoKey, newPassword: string) => Promise<void>;
         encryptionKey: CryptoKey | null;
         encryptedVaultData: any;
     } = $props();
@@ -24,25 +24,29 @@
     let oldPassword = $state("");
     let newPassword = $state("");
     let confirmPassword = $state("");
+    // Bound to ConfirmedPasswordInput, which rewrites it while typing.
     let error = $state("");
+    let submitError = $state("");
     let isProcessing = $state(false);
 
-    // Auto-clear error when user starts typing in any password field
-    // This provides immediate feedback that they're addressing the issue
+    // Clear the outcome of the last attempt as soon as a field changes.
+    // This effect must not read submitError, or it would clear it at once.
     $effect(() => {
         oldPassword; // Create dependency
         newPassword; // Create dependency
         confirmPassword; // Create dependency
-        if (error) {
-            error = "";
-        }
+        submitError = "";
     });
 
     async function handleSubmit() {
-        error = "";
+        submitError = "";
 
         if (newPassword.length < 1) {
-            error = i18n.t("auth.password_empty");
+            submitError = i18n.t("auth.password_empty");
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            submitError = i18n.t("auth.passwords_no_match");
             return;
         }
 
@@ -83,7 +87,7 @@
             const newKey = await pbkdf2(newPassword, salt, iterations);
 
             // 3. Callback
-            await onSuccess(newKey);
+            await onSuccess(newKey, newPassword);
 
             // Close handled by parent or manual
             oldPassword = "";
@@ -92,7 +96,7 @@
             onClose();
         } catch (e: any) {
             console.error(e);
-            error = e.message || i18n.t("common.error");
+            submitError = e.message || i18n.t("common.error");
         } finally {
             isProcessing = false;
         }
@@ -118,8 +122,8 @@
             confirmPasswordLabelKey="vault.confirm_new_master_password"
         />
 
-        {#if error}
-            <p class="error" role="alert" aria-live="polite">{error}</p>
+        {#if submitError}
+            <p class="error" role="alert" aria-live="polite" data-testid="vault-password-error">{submitError}</p>
         {/if}
 
         <div class="actions">

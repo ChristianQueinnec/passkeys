@@ -253,7 +253,9 @@ encrypted</strong>: once you have saved your vault, delete it.</p>
 <li><strong>Change Login Password</strong></li>
 <li><strong>Synchronize with Server</strong></li>
 <li><strong>Security Delays</strong></li>
-<li><strong>Change Vault Password</strong>: see the warning below</li>
+<li><strong>Change Vault Password</strong>: enter the current key, then
+the new one twice. It needs a connection to the server. Older versions
+in the history remain encrypted with the previous key.</li>
 <li><strong>Import Vault</strong>: adds the entries of a JSON file.
 Importing the same file twice may create duplicates. Save
 afterwards.</li>
@@ -262,12 +264,6 @@ contains all your passwords in clear</strong>; delete it after use.</li>
 <li><strong>Help &amp; Documentation</strong>, <strong>About
 Passkeys</strong>, <strong>Logout</strong></li>
 </ul>
-<blockquote>
-<p><strong>Warning:</strong> changing the vault key currently fails on a
-saved vault, even though a success message appears. Do not forget your
-old key: it is still the valid one. Reload the page before doing
-anything else.</p>
-</blockquote>
 <h2 id="working-offline">Working offline</h2>
 <p>If the connection drops while Passkeys is open, you can go on using
 your vault; a banner shows that you are offline.</p>
