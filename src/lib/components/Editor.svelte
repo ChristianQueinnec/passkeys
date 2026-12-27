@@ -1,6 +1,7 @@
 <script lang="ts">
     import { i18n } from "$lib/stores/useI18n.svelte";
     import { generatePassword } from "$lib/password-generator";
+    import { editorDraft } from "$lib/stores/editorDraft.svelte";
 
     let { item, onSave, onCancel, getUsernameSuggestions } = $props();
 
@@ -33,6 +34,20 @@
                 if (item?.id === itemId) usernameSuggestions = suggestions;
             });
         }
+    });
+
+    $effect(() => {
+        editorDraft.modified =
+            title !== (item?.title || "") ||
+            username !== (item?.username || "") ||
+            password !== (item?.password || "") ||
+            site !== (item?.site || "") ||
+            tags !== (item?.tags?.join(", ") || "") ||
+            notes !== (item?.notes || "") ||
+            group !== (item?.group || "");
+        return () => {
+            editorDraft.modified = false;
+        };
     });
 
     function handleSubmit() {

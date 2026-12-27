@@ -129,6 +129,11 @@ time (60 minutes by default) a quick unlock accepts the first or last
 characters of the vault key. Both delays are user-configurable.
 Copied values are cleared from the clipboard after 10 seconds.
 
+Unsaved work must not be lost silently: ask before logout, before leaving or
+reloading the page, before closing an editor holding typed text, before
+synchronizing, and before saving over a newer server version. About and Help
+open in a new tab.
+
 Transient toast warnings and other toast messages can be closed explicitly with their close button; persistent status notices remain visible while their condition applies.
 
 ## Rules
@@ -153,6 +158,8 @@ document them as working features.
 - Offline changes are not synchronized automatically and are lost on reload
   or lock.
 - The inactivity lock discards unsaved changes.
+- An expired session logs out and discards unsaved changes, possibly during
+  the background check for newer versions.
 - The PBKDF2 salt is the same for every user (`masterPasswordSalt`).
 - History lists, downloads and deletes versions; none can be restored from
   the application.

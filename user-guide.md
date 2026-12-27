@@ -75,6 +75,12 @@ Using an existing name merges the two, after a warning.
 After a change, click **Securely Save Changes**. Nothing is saved on the
 server until then.
 
+Passkeys asks for confirmation before you lose work: on logout, on leaving or
+reloading the page, on closing an entry you are editing, and before saving
+over a newer version made elsewhere. Some mobile browsers do not show the
+warning when the page is closed. The inactivity lock and an expired session
+give **no warning**, so save often.
+
 If a banner says a newer version exists, **Sync Now** loads it and discards
 your unsaved changes, after confirmation.
 

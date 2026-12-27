@@ -2346,10 +2346,80 @@ The Svelte check is clean, and all 390 unit tests and 4 script tests pass. In th
 To finish on your machine, run `make generate.doc` to refresh the in-app guides, and `graphify update .` as `AGENTS.md` asks after code changes.
 ```
 
-## Warn 
+## 166 Warn 
 
 Prevent unsaved changes to be destroyed by a new action.
 List such actions and propose warnings.
+
+```
+I'll go through the code to find every path that can throw away unsaved work, rather than listing from memory.
+
+I found these by reading the code, without reproducing them, and haven't changed anything yet. The risk covers both changes not yet saved to the server and text typed in an open editor.
+
+**Actions you take**
+
+| Action | Today | Proposed fix or warning |
+|---|---|---|
+| **Logout** | Changes are lost without asking | "You have unsaved changes. Log out and lose them?" |
+| **About** in the menu | Leaves the page, so changes are lost and you must unlock again | Open it in a new tab, like Help, so no warning is needed |
+| **Reload, close tab, Back, typing another address** | Changes are lost without asking | The browser's own "Leave site?" prompt. Its wording can't be changed, and some mobile browsers don't show it |
+| **Closing the editor** (×, Cancel, click outside) | Typed text is lost, even from an accidental click beside the window | If a field changed: "Discard your edits to this entry?" |
+| **Synchronize** / **Sync Now** | Already asks first | Nothing to do |
+| **Delete an entry** | Already asks first | Nothing to do |
+
+**Things that happen on their own**, where a warning isn't enough
+
+| Event | Today | Proposed fix |
+|---|---|---|
+| **Inactivity lock** | Changes are discarded | Keep them encrypted in memory and restore them after unlock. Then say "Your unsaved changes were restored" |
+| **Session expires** (2 h, or 24 h if trusted) | The next server call, even the background check for new versions, logs you out and the changes are lost | Lock instead of clearing, ask you to sign in again, then restore |
+| **Editing while a save is uploading** | An edit made during the upload can be silently dropped | Fix the bug: only mark as saved what was actually sent |
+
+**A related risk:** if another device saved a newer version, **Securely Save Changes** puts yours on top without asking. The other version stays in the history, but the app can't restore it. I'd ask: "A newer version exists on the server. Saving will replace it with yours. Continue?"
+
+**Suggested order**
+1. Logout, About, leaving the page and closing the editor. These are small and cover the easiest mistakes.
+2. The save-during-upload bug and the newer-version warning.
+3. Keeping changes through a lock or an expired session. This is the largest job, and it changes the rule that locking wipes pending edits, so `AGENTS.md` and `DESIGN.md` would need updating.
+
+Shall I implement all three, or only the first one or two?
+```
+
+implement1 and 2.
+
+```
+Unit tests and both new browser tests pass. Now the full browser suite, since the new warnings could interrupt existing scenarios.
+
+All pass apart from the same two `help_menu` tests. Applying the changes to your project.
+
+Both flaws reproduced and are now fixed. But an import test that passed before now fails, so I'll find out why.
+
+All green apart from `help_menu`, including three repeats of the tests that reload the page. Now writing the rest, starting with the double-save fix.
+
+Finally, the version and the docs.
+
+Items 1 and 2 are implemented in your project.
+
+**Item 1: warnings**
+- **Logout, reload, closing the tab, Back and links** now ask before unsaved changes are lost, including text typed in an open editor. When the page itself unloads, you get the browser's own prompt.
+- **About** opens in a new tab.
+- **Closing the editor** (×, Cancel or a click outside) asks only if you changed something.
+
+**Item 2: saving**
+- An edit made while a save is uploading is now kept and stays marked as unsaved.
+- Before saving or changing the vault key, the app checks the server and asks if a newer version exists. It compares server dates only, so your device's clock doesn't matter.
+- A second click on Save during an upload is ignored.
+
+The Svelte check is clean, and all 398 unit tests and 4 script tests pass. In the browser, everything passes except the same two `help_menu` tests.
+
+I changed one existing test, `import_vault.spec.ts`. It reloaded right after clicking Save without waiting for the upload, and the extra server check made it fail about one run in four. It now waits for the save to finish.
+
+**Still unprotected:** the inactivity lock and an expired session discard changes without warning (item 3). `AGENTS.md` and both user guides say so.
+
+While reading the code I also noticed a likely bug that I haven't tested. If one user logs out and another with no vault yet logs in on the same page, the first user's encrypted data seems to stay in memory, which would make the second user's save fail. I can check and fix that next.
+
+On your machine, run `make generate.doc` and `graphify update .`.
+```
 
 ## Salt
 

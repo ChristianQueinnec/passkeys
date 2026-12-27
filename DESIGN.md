@@ -194,6 +194,16 @@ manage CSRF tokens, and read or write per-user vault snapshots. Shared auth
 and storage helpers should remain server-only. API responses must never
 return plaintext vault secrets or password hashes.
 
+### Protecting unsaved work
+
+- `hasUnsavedChanges` (vault) and `editorDraft.modified` (typed text) drive
+  the confirmations on logout and in `beforeNavigate`.
+- A save forgets only the edits it actually uploaded, and ignores a second
+  request while one is running.
+- Before uploading, the server date of the latest version is compared with the
+  one seen at load or save; a newer one needs confirmation.
+- Not covered: the inactivity lock and an expired session still discard edits.
+
 ## Known limitations
 
 See "Known gaps" in `AGENTS.md`. The ones with a design impact are:

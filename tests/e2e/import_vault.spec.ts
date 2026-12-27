@@ -89,6 +89,8 @@ test.describe('Vault Import', () => {
 
         // 7. Save
         await page.click('button:has-text("Securely Save Changes")');
+        // Saved once the button is gone; reloading sooner would cut the upload.
+        await expect(page.getByTestId('save-vault-btn')).not.toBeVisible();
         // Wait for save?
         // Alert on save?
         // Check manually reload?

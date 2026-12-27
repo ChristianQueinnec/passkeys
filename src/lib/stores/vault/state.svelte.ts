@@ -14,6 +14,8 @@ export class VaultState {
     isSyncing = $state(false);
     encryptedVaultData = $state<CipheredVaultData | null>(null);
     newerVersionAvailable = $state(false);
+    // Server date of the version loaded or saved here.
+    serverMtime: string | null = null;
     showHistoryModal = $state(false);
     historyFiles = $state<HistoryItem[]>([]);
     dirtySecrets = $state<Map<string, PasswordEntry>>(new Map());

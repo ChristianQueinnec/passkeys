@@ -82,6 +82,13 @@ fusionne les deux, après avertissement.
 Après un changement, cliquez sur **Enregistrer les modifications**. Rien
 n'est enregistré sur le serveur auparavant.
 
+Passkeys demande confirmation avant que vous perdiez votre travail : à la
+déconnexion, en quittant ou rechargeant la page, en fermant une entrée en
+cours de modification, et avant d'écraser une version plus récente enregistrée
+ailleurs. Certains navigateurs mobiles n'affichent pas l'avertissement à la
+fermeture de la page. Le verrouillage automatique et l'expiration de la
+session ne préviennent **pas** : enregistrez souvent.
+
 Si un bandeau signale une version plus récente, **Synchroniser maintenant**
 la charge et abandonne vos modifications, après confirmation.
 

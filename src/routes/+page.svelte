@@ -7,6 +7,8 @@
     import { pbkdf2 } from "$lib/crypto";
     import { api } from "$lib/api";
     import { onMount, tick, untrack } from "svelte";
+    import { beforeNavigate } from "$app/navigation";
+    import { editorDraft } from "$lib/stores/editorDraft.svelte";
     import { useVault } from "$lib/stores/useVault.svelte";
     import { useVaultSync } from "$lib/stores/useVaultSync.svelte";
     import { i18n } from "$lib/stores/useI18n.svelte";
@@ -173,7 +175,21 @@
         await handleUnlock(masterPassword);
     }
 
+    // Outside the dashboard, nothing is left to save.
+    const hasPendingWork = () =>
+        phase === 2 && (vault.hasUnsavedChanges || editorDraft.modified);
+
+    // Reload, closing the tab, Back and links.
+    beforeNavigate((navigation) => {
+        if (!hasPendingWork()) return;
+        // When the page unloads, cancel() makes the browser ask.
+        if (navigation.willUnload || !confirm(i18n.t("unsaved.leave_confirm"))) {
+            navigation.cancel();
+        }
+    });
+
     async function handleLogout() {
+        if (hasPendingWork() && !confirm(i18n.t("unsaved.logout_confirm"))) return;
         await api.logout();
         username = "";
         encryptionKey.remove();
@@ -348,6 +364,8 @@
                             </a>
                             <a
                                 href="/about"
+                                target="_blank"
+                                rel="noopener"
                                 class="menu-link"
                                 data-testid="menu-about"
                                 onclick={() => (showUserMenu = false)}

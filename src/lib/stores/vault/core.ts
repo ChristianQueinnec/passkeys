@@ -9,13 +9,60 @@ import type { VaultState } from "./state.svelte";
 import type { VaultCrypto } from "./crypto";
 
 export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
+    async function readServerMtime(): Promise<string | null> {
+        try {
+            return (await api.getLatestVaultMetadata()).mtime ?? null;
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * True unless the server holds a version newer than the one known here and
+     * the user refuses to replace it. Server times are compared with each other,
+     * so the clock of this device does not matter.
+     */
+    async function confirmOverwrite(): Promise<boolean> {
+        const latest = await readServerMtime();
+        if (!latest) return true;
+        const known = state.serverMtime ?? state.lastSavedDate;
+        // lastSavedDate comes from a device clock, hence the tolerance.
+        const tolerance = state.serverMtime ? 0 : 1000;
+        if (known && Date.parse(latest) <= Date.parse(known) + tolerance) return true;
+        return confirm(i18n.t("unsaved.newer_version_confirm"));
+    }
+
+    /**
+     * Remember what is about to be uploaded. The returned function, to call
+     * after the upload, forgets those edits only, and tells whether others
+     * were made meanwhile.
+     */
+    function markSent() {
+        const sentSecrets = new Map(state.dirtySecrets);
+        const sentIds = state._items.map((item) => item.id);
+        return (): boolean => {
+            for (const [id, secret] of sentSecrets) {
+                if (state.dirtySecrets.get(id) === secret) state.dirtySecrets.delete(id);
+            }
+            return (
+                state.dirtySecrets.size > 0 ||
+                state._items.length !== sentIds.length ||
+                state._items.some((item, index) => item.id !== sentIds[index])
+            );
+        };
+    }
+
     async function loadVault() {
         state.isLoading = true;
         let unsortedItems: PasswordEntry[] = [];
         let vaultContent = null;
         try {
             const start = Date.now();
+            state.serverMtime = null;
+            // Read first: a version saved in between is then reported as newer.
+            const mtime = await readServerMtime();
             vaultContent = await api.getLatestVault();
+            state.serverMtime = mtime;
             if (vaultContent) {
                 state.offlineMode = false;
                 if (!Array.isArray(vaultContent)) {
@@ -104,8 +151,26 @@ export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
         return success;
     }
 
+    let saving = false;
+
+    // A second request while one is running would see its upload as a newer version.
     async function saveVault(both = true) {
+        if (saving) return;
+        saving = true;
+        try {
+            await performSave(both);
+        } finally {
+            saving = false;
+        }
+    }
+
+    async function performSave(both: boolean) {
         if (state.isLoading) return;
+        if (both && !state.offlineMode) {
+            if (!(await confirmOverwrite())) return;
+            // The check may have found the session expired.
+            if (!state.encryptionKey.isSet) return;
+        }
 
         let fullItemsToSave: PasswordEntry[] = [];
         let oldFullItems: PasswordEntry[] = [];
@@ -125,6 +190,7 @@ export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
             }
         }
 
+        const forgetSent = markSent();
         for (const item of state._items) {
             if (state.dirtySecrets.has(item.id)) {
                 fullItemsToSave.push(state.dirtySecrets.get(item.id)!);
@@ -151,11 +217,11 @@ export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
             if (both && !state.offlineMode) {
                 await api.saveVault(JSON.stringify(payload));
                 state.lastSavedDate = payload.date;
-                state.isDirty = false;
-                state.dirtySecrets.clear();
+                state.isDirty = forgetSent();
+                state.newerVersionAvailable = false;
             } else if (both && state.offlineMode) {
                 console.log("Offline: saving vault locally only.");
-                state.dirtySecrets.clear();
+                forgetSent();
             }
 
             state.encryptedVaultData = payload.data;
@@ -164,6 +230,8 @@ export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
             } catch (e) {
                 console.warn("Failed to update offline storage", e);
             }
+            // Last: the vault state must be consistent before waiting again.
+            if (both && !state.offlineMode) state.serverMtime = await readServerMtime();
         } catch (e) {
             if (!state.offlineMode) {
                 toasts.error(i18n.t("vault.save_error"));
@@ -180,8 +248,10 @@ export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
         if (state.isLoading || state.offlineMode) return false;
 
         try {
+            if (!(await confirmOverwrite()) || !state.encryptionKey.isSet) return false;
             // Must run while the current key is still installed.
             const items = await crypto.getDecryptedItems();
+            const forgetSent = markSent();
             const payload = {
                 date: new Date().toISOString(),
                 data: await encrypt(JSON.stringify(items), newKey),
@@ -192,8 +262,9 @@ export function createVaultCore(state: VaultState, crypto: VaultCrypto) {
             if (state.encryptionKey.isSet) state.encryptionKey.set = newKey;
             state.encryptedVaultData = payload.data;
             state.lastSavedDate = payload.date;
-            state.isDirty = false;
-            state.dirtySecrets.clear();
+            state.isDirty = forgetSent();
+            state.newerVersionAvailable = false;
+            state.serverMtime = await readServerMtime();
             try {
                 api.storage?.setItem("offline_vault", JSON.stringify(payload));
             } catch (e) {

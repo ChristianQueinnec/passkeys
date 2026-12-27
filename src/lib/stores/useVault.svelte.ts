@@ -204,6 +204,10 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
         loadVault: core.loadVault,
         saveVault: core.saveVault,
         changeVaultKey: core.changeVaultKey,
+        // A new, empty vault is "dirty" but holds nothing to lose.
+        get hasUnsavedChanges() {
+            return state.isDirty && (!!state.encryptedVaultData || state._items.length > 0);
+        },
         // Decrypts the whole vault: only the ids of the matches are kept.
         findMatchingIds: async (filter: string) =>
             new Set(
