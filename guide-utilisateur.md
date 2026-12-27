@@ -43,7 +43,8 @@ mémorisés que sur un appareil sûr.
 
 - La **Vue Dossier** montre vos groupes comme des dossiers, la **Vue Liste**
   toutes les entrées. Un téléphone tenu verticalement démarre en vue liste.
-- La recherche porte sur les **titres et les tags**, sans tenir compte de la
+- La recherche porte sur les **titres, noms d'utilisateur, URL, notes et tags**,
+  sans tenir compte de la
   casse. En vue dossier, après un clic sur un dossier, elle se limite à
   celui-ci.
 

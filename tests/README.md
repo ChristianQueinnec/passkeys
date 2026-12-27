@@ -48,8 +48,3 @@ clipboard delays and lengthens the inactivity lock.
 - Add tests with every new feature.
 - End every test file with a newline.
 - Use `data-testid` selectors.
-
-## Coverage gaps
-
-- `filter.spec.ts` filters on titles only, so it does not show that username,
-  URL and notes are not searched.

@@ -120,8 +120,6 @@ Server limits, rate limiting and data file names are in
 
 ## Known limitations
 
-- The filter searches titles and tags only (except in a not yet saved
-  imported vault).
 - No service worker: the page cannot be loaded or reloaded without network.
 - Offline changes must be saved again once online; reloading or locking
   before that loses them.

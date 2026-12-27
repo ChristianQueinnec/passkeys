@@ -2178,7 +2178,7 @@ fix these deprecation warnings while in 'npm run test:e2e':
 
 
 
-## 159 Verifications
+## 159 Verifications (Claude)
 
 update files AGENTS.md, CLAUDE.md, DESIGN.md, user guides and other
 important documentation files according to the current state of the
@@ -2217,31 +2217,30 @@ I've updated the documentation to match the code. While reading it I found a bug
 I didn't review the other Markdown files in `tests/`, the notes in `ProjectNotes/` or the converter's `CLAUDE.md`. I'd fix the vault key bug next, with a test that saves the vault before changing the key.
 ```
 
-## 160 fix the vault key bug next
+## 160 fix the vault key bug next (Claude)
 
 fix the vault key bug next
 
-## 161 download vault
+## 161 download vault (Claude)
 
 In the vault history, add a button to download a vault as it is stored
 on the server.
 
-
-## 161 extend search
+## 162 extend search (Claude)
 
 Expand search to not only matches titles and tags on a saved vault,
 but also username, URL and notes.
 
-## 162 Warn 
+## 163 Warn 
 
 Prevent unsaved changes to be destroyed by a new action.
-List such actions
+List such actions and propose warnings.
 
 ## Salt
 
 Propose to fix this gap: "All users share the same key-derivation salt"
 
-## 163 Create service worker 
+## Create service worker 
 
 
 

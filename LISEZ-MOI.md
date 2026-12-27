@@ -54,7 +54,6 @@ depuis l'historique.
 
 ## Limites connues
 
-- La recherche ne porte que sur les titres et les tags.
 - La page ne peut pas être chargée sans réseau.
 - Le verrouillage automatique abandonne les modifications non enregistrées.
 

@@ -147,8 +147,6 @@ regression, also run Svelte check diagnostics.
 These are differences between this specification and the code. Do not
 document them as working features.
 
-- The filter only matches titles and tags of a ciphered vault, because
-  `username`, `site` and `notes` are stripped from the in-memory list.
 - No service worker: the application cannot be loaded or reloaded offline.
 - Offline changes are not synchronized automatically and are lost on reload
   or lock.

@@ -40,7 +40,8 @@ remembered on trusted devices only.
 
 - **Folder View** shows your groups as folders. **List View** shows all
   entries. Phones held upright start in list view.
-- The search box matches **titles and tags**, ignoring case. In folder view,
+- The search box matches **titles, usernames, URLs, notes and tags**, ignoring
+  case. In folder view,
   after you click a folder, the search is limited to it.
 
 In a list, each entry offers buttons to copy the username or password and to
