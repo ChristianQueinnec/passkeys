@@ -23,5 +23,19 @@ export function createVaultHistory(state: VaultState) {
         }
     }
 
-    return { openHistory, deleteHistoryItem };
+    async function downloadHistoryItem(filename: string) {
+        try {
+            const url = URL.createObjectURL(await api.downloadVault(filename));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            link.click();
+            // Some browsers read the URL after click() has returned.
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (e) {
+            toasts.error(i18n.t("vault.download_error"));
+        }
+    }
+
+    return { openHistory, deleteHistoryItem, downloadHistoryItem };
 }

@@ -78,10 +78,16 @@ your unsaved changes, after confirmation.
 
 ## History
 
-**Vault History** lists the saved versions with date and size, and lets you
-delete them. Versions cannot be restored or downloaded from the application.
-A version marked ⚠️ is **not encrypted**: once you have saved your vault,
-delete it.
+**Vault History** lists the saved versions with date and size. For each one
+you can:
+
+- **download** it (arrow button): you get the file exactly as stored on the
+  server, still encrypted;
+- **delete** it.
+
+Versions cannot be restored from the application. A version marked ⚠️ is
+**not encrypted**: its downloaded file shows your passwords in clear. Once
+you have saved your vault, delete it.
 
 ## User menu
 

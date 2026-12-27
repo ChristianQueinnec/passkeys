@@ -15,6 +15,7 @@
         onDelete,
         onSave,
         onDeleteHistory,
+        onDownloadHistory,
         onCopy,
         getUsernameSuggestions,
     }: {
@@ -28,6 +29,7 @@
         onDelete: (item: PasswordEntry) => void;
         onSave: (item: PasswordEntry) => void;
         onDeleteHistory: (filename: string) => void;
+        onDownloadHistory: (filename: string) => void;
         onCopy: (text: string) => void;
         getUsernameSuggestions?: (currentId?: string) => Promise<string[]>;
     } = $props();
@@ -56,4 +58,5 @@
     historyFiles={historyFiles}
     onClose={onCloseModals}
     onDelete={onDeleteHistory}
+    onDownload={onDownloadHistory}
 />

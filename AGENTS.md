@@ -154,7 +154,8 @@ document them as working features.
   or lock.
 - The inactivity lock discards unsaved changes.
 - The PBKDF2 salt is the same for every user (`masterPasswordSalt`).
-- History only lists and deletes; no version can be restored or downloaded.
+- History lists, downloads and deletes versions; none can be restored from
+  the application.
 - Dates are displayed in the locale format rather than ISO.
 
 ## graphify

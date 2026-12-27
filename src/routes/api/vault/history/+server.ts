@@ -1,5 +1,5 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { listVaults, deleteVault } from '$lib/server/storage';
+import { listVaults, getVault, deleteVault } from '$lib/server/storage';
 import { peekUsernameFromRequest } from '$lib/server/auth';
 import { verifyRequest } from '$lib/server/request-verification';
 import { sanitizeFilename, validateObject } from '$lib/server/sanitizer';
@@ -11,6 +11,34 @@ export const GET: RequestHandler = async ({ request }) => {
     const result = await verifyRequest(request);
     if (result instanceof Response) return result;
     const user = result;
+
+    // With a file name, return that version exactly as it is stored.
+    const filenameRaw = new URL(request.url).searchParams.get('filename');
+    if (filenameRaw !== null) {
+        let filename: string;
+        try {
+            filename = sanitizeFilename(filenameRaw, '.vault');
+        } catch (validationError: any) {
+            return json({ error: validationError.message } as ErrorResponse, { status: HTTP_STATUS.BAD_REQUEST });
+        }
+
+        try {
+            const content = await getVault(user.username, filename);
+            if (content === null) {
+                return json({ error: 'Vault not found' } as ErrorResponse, { status: HTTP_STATUS.NOT_FOUND });
+            }
+            return new Response(content, {
+                status: HTTP_STATUS.OK,
+                headers: {
+                    'Content-Type': 'application/octet-stream',
+                    'Content-Disposition': `attachment; filename="${filename}"`,
+                    'Cache-Control': 'no-store',
+                },
+            });
+        } catch (e: any) {
+            return handleServerError(e, { username: user.username, operation: 'Vault download GET' }, 'Failed to download vault');
+        }
+    }
 
     try {
         const vaults = await listVaults(user.username);

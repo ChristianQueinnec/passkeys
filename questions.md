@@ -2221,6 +2221,30 @@ I didn't review the other Markdown files in `tests/`, the notes in `ProjectNotes
 
 fix the vault key bug next
 
+## 161 download vault
+
+In the vault history, add a button to download a vault as it is stored
+on the server.
+
+
+## 161 extend search
+
+Expand search to not only matches titles and tags on a saved vault,
+but also username, URL and notes.
+
+## 162 Warn 
+
+Prevent unsaved changes to be destroyed by a new action.
+List such actions
+
+## Salt
+
+Propose to fix this gap: "All users share the same key-derivation salt"
+
+## 163 Create service worker 
+
+
+
 
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss
 

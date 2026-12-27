@@ -207,6 +207,7 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
         synchronizeVault: core.synchronizeVault,
         openHistory: history.openHistory,
         deleteHistoryItem: history.deleteHistoryItem,
+        downloadHistoryItem: history.downloadHistoryItem,
         selectItem: crud.selectItem,
         startCreate: crud.startCreate,
         startEdit: crud.startEdit,

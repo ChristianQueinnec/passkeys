@@ -95,6 +95,7 @@
     onDelete={vault.handleDelete}
     onSave={vault.handleSave}
     onDeleteHistory={vault.deleteHistoryItem}
+    onDownloadHistory={vault.downloadHistoryItem}
     onCopy={vault.copyTextToClipboard}
     getUsernameSuggestions={vault.getUsernameSuggestions}
 />

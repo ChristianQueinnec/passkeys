@@ -85,10 +85,16 @@ la charge et abandonne vos modifications, après confirmation.
 
 ## Historique
 
-L'**Historique du coffre** liste les versions enregistrées (date, taille) et
-permet de les supprimer. L'application ne permet ni de les restaurer ni de
-les télécharger. Une version marquée ⚠️ n'est **pas chiffrée** : supprimez-la
-après avoir enregistré votre coffre.
+L'**Historique du coffre** liste les versions enregistrées (date, taille).
+Pour chacune, vous pouvez :
+
+- la **télécharger** (bouton flèche) : vous obtenez le fichier tel qu'il est
+  enregistré sur le serveur, toujours chiffré ;
+- la **supprimer**.
+
+L'application ne permet pas de restaurer une version. Une version marquée ⚠️
+n'est **pas chiffrée** : le fichier téléchargé montre vos mots de passe en
+clair. Supprimez-la après avoir enregistré votre coffre.
 
 ## Menu utilisateur
 

@@ -66,7 +66,8 @@ responsibility:
 - `vault/core.ts`: load, decrypt, import, save, and synchronization flows.
 - `vault/crypto.ts`: decrypt individual entries or the complete vault.
 - `vault/crud.ts`: create, edit, select, delete, and close modal operations.
-- `vault/history.ts`: history listing and deletion.
+- `vault/history.ts`: history listing, download and deletion. A download
+  (`GET /api/vault/history?filename=…`) returns the stored file unmodified.
 - `vault/activity.svelte.ts`: inactivity locking, clipboard handling, and
   site opening.
 - `useVaultSync.svelte.ts`: online/offline monitoring and newer-version

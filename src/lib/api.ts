@@ -233,6 +233,16 @@ export const api = {
         return this._handleResponse<VaultDescription[]>(res, i18n.t('api.history_failed'));
     },
 
+    async downloadVault(filename: string) {
+        const res = await fetch(`/api/vault/history?filename=${encodeURIComponent(filename)}`, {
+            credentials: 'include',
+            headers: await this._getHeaders()
+        });
+        // _handleResponse parses JSON, so it is used for errors only.
+        if (!res.ok) await this._handleResponse(res, i18n.t('api.download_failed'));
+        return res.blob();
+    },
+
     async changePassword(oldPassword: string, newPassword: string) {
         const headers = await this._getHeaders(true);
         const res = await fetch('/api/user/password', {

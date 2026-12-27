@@ -127,7 +127,7 @@ Server limits, rate limiting and data file names are in
   before that loses them.
 - The inactivity lock discards unsaved changes.
 - All users and vaults share the same PBKDF2 salt.
-- History versions can be listed and deleted, not restored or downloaded.
+- History versions can be listed, downloaded and deleted, not restored.
 
 ## API
 
@@ -145,6 +145,7 @@ All routes except login need the session cookie. "CSRF" routes also need the
 | `POST /api/vault` | yes | `{content: "<vault as JSON string>"}` → `{success, filename}` |
 | `GET /api/vault/metadata` | | `{mtime}` of the latest vault |
 | `GET /api/vault/history` | | `[{name, size, mtime, isCiphered}]` |
+| `GET /api/vault/history?filename=…` | | download one version, exactly as stored |
 | `DELETE /api/vault/history?filename=…` | yes | delete one version |
 | `POST /api/user/password` | yes | `{oldPassword, newPassword}` |
 

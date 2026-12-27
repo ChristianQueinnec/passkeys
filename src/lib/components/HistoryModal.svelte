@@ -3,17 +3,20 @@
  import type { HistoryItem } from "$lib/types";
  import { i18n } from "$lib/stores/useI18n.svelte";
  import BinIcon from "$lib/icons/BinIcon.svelte";
+    import DownloadIcon from "$lib/icons/DownloadIcon.svelte";
  
     let {
         isOpen,
         historyFiles,
         onClose,
         onDelete,
+        onDownload,
     }: {
         isOpen: boolean;
         historyFiles: HistoryItem[];
         onClose: () => void;
         onDelete: (filename: string) => void;
+        onDownload: (filename: string) => void;
     } = $props();
 </script>
 
@@ -57,7 +60,16 @@
                                 {/if}
                             </td>
                             <td>{file.size} B</td>
-                            <td>
+                            <td class="actions">
+                                <button
+                                    class="secondary small"
+                                    onclick={() => onDownload(file.name)}
+                                    title={i18n.t("vault.history.download")}
+                                    aria-label={i18n.t("vault.history.download")}
+                                    data-testid="history-download-btn"
+                                >
+                                    <DownloadIcon />
+                                </button>
                                 {#if !file.isCiphered}
                                     <button
                                         class="danger small pulse"
@@ -98,6 +110,9 @@
         padding: 0.5rem;
         text-align: left;
         border-bottom: 1px solid #eee;
+    }
+    .actions button {
+        margin-right: 0.5rem;
     }
     .small {
         font-size: 0.8rem;
