@@ -70,9 +70,9 @@ responsibility:
   (`GET /api/vault/history?filename=…`) returns the stored file unmodified.
 - `vault/activity.svelte.ts`: inactivity locking, clipboard handling, and
   site opening.
-- Search: `sanitizeItems` gives each list entry a lowercase `searchText`
-  (username, URL, notes, never the password). It stays in memory and is
-  dropped on lock and logout.
+- Search: while the filter is not empty, `useSearch` decrypts the whole vault
+  (`findMatchingIds`) and keeps only the ids of the matching entries. The
+  list never holds usernames, URLs or notes for searching.
 - `useVaultSync.svelte.ts`: online/offline monitoring and newer-version
   detection.
 
@@ -93,7 +93,7 @@ fallback when the server cannot be reached. The client then:
   is not sanitized until it has been saved and reloaded);
 - decrypts ciphered vault data with the derived key;
 - sanitizes the reactive list (`username`, `password`, `site` and `notes`
-  are removed, `has*` flags and `searchText` kept);
+  are removed, `has*` flags kept);
 - retains encrypted data for later merging and saving.
 
 An incorrect key or corrupt data produces an explicit user-facing error.

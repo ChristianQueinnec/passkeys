@@ -1,4 +1,4 @@
-import { sortPasswordEntries, sanitizeItems, overwriteSensitiveString } from "$lib/vault";
+import { filterPasswordEntries, sortPasswordEntries, sanitizeItems, overwriteSensitiveString } from "$lib/vault";
 import type { PasswordEntry } from "$lib/types";
 import { i18n } from "./useI18n.svelte";
 import { settings } from "./useSettings.svelte";
@@ -204,6 +204,11 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
         loadVault: core.loadVault,
         saveVault: core.saveVault,
         changeVaultKey: core.changeVaultKey,
+        // Decrypts the whole vault: only the ids of the matches are kept.
+        findMatchingIds: async (filter: string) =>
+            new Set(
+                filterPasswordEntries(await crypto.getDecryptedItems(), filter).map((item) => item.id),
+            ),
         synchronizeVault: core.synchronizeVault,
         openHistory: history.openHistory,
         deleteHistoryItem: history.deleteHistoryItem,

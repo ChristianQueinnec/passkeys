@@ -2231,7 +2231,101 @@ on the server.
 Expand search to not only matches titles and tags on a saved vault,
 but also username, URL and notes.
 
-## 163 Warn 
+```
+I'll add username, URL and notes to the search, starting with how entries are held in memory, since those three fields are currently stripped from the list.
+
+Those were test IDs rather than element IDs, so I'll correct my test's selectors.
+
+It passes three times out of three. Now the full browser suite.
+
+Code and tests are in. Now the version and the docs that describe the old limitation.
+
+Search now matches username, URL and notes on a saved vault, as well as titles and tags. I've added it to your project.
+
+**One trade-off to check:** the app used to strip those three fields from the in-memory list so they wouldn't sit there in plain text. Searching them means a lowercase copy now stays in memory while the vault is unlocked. It never includes the password, isn't written to the saved vault, and is dropped on lock and logout. If you'd rather not keep it, the alternative is to decrypt the vault while searching, which is more work and could make typing in the search box lag.
+
+I also updated the search box hint in English and French, updated the docs and bumped the version to 0.1.37.
+
+On my clone with the change applied, the Svelte check is clean, all 385 unit tests and 4 script tests pass, and a new browser test finds a saved entry by each of the three fields after a reload. The only browser failures are still the two `help_menu` tests.
+
+Group names are still not searched, although `AGENTS.md` asks for all text fields. It's a small addition if you want it. Run `make generate.doc` to refresh the in-app guides.
+```
+
+## 163 Measures (Claude)
+
+Concerning the trade-off you mentioned. Let us measure some speeds.
+Consider a vault with 1000 items with title, url, username, password,
+a group of two words, one tag and 20 characters in a note. That make
+roughly 1000*130 characters. What is the duration of the deciphering
+on a usual laptop or phone ?
+
+```
+I'll measure it rather than guess, using the app's own decryption code in a real browser on a 1000-entry vault.
+
+Nearly all of the time is in one step, decryption, so I'll split it to see whether the cost is the cipher or the text conversion around it.
+
+Deciphering a 1000-entry vault takes about **12 ms on a laptop-class CPU and 50–80 ms at phone-like speed**, and nearly all of it is avoidable.
+
+| Median time for one full decrypt and parse | No slowdown | 4× slower | 6× slower |
+|---|---|---|---|
+| Current code | 12 ms | 54 ms | 82 ms |
+| With a faster conversion (sum of the parts) | about 1 ms | about 5 ms | about 7 ms |
+
+The cipher itself (AES-GCM) takes under 1 ms even at the slowest setting. The time goes into turning the stored base64 text back into bytes: the line in `crypto.ts` that does it took 12 ms, against 0.8 ms for a plain loop.
+
+Deriving the key from your vault password is a separate cost, about 13 ms (30 ms slowed), paid only at unlock.
+
+**For the trade-off:** with that fix, search can decrypt the vault as you type, and there's no need to keep usernames, URLs and notes in memory. Even a slow phone would spend under 10 ms per keystroke, so the lag I warned about wouldn't be a real problem. The same fix would also speed up opening, copying and saving entries, which all decrypt the whole vault.
+
+I suggest doing both: speed up the conversion, then remove the in-memory `searchText` and decrypt only while the search box has text. I haven't changed anything in your project for this.
+
+**How far to trust the figures**
+- They come from headless Chromium on a server Xeon, using your app's `decrypt` function. The "phone" columns are simulated CPU slowdown, not a real phone, and I didn't test Safari or Firefox.
+- My test vault was 273,000 characters rather than your 130,000, because field names and IDs add to the JSON. A 130,000-character vault should take roughly half as long.
+```
+
+## 164 improved searchText (Claude)
+
+Apply the fixes you suggest: speed up the conversion, then remove the
+in-memory `searchText` and decrypt only while the search box has text.
+
+```
+The search test passes. The timing script stalled, so I'll look at what was on screen.
+
+The list is empty, so my script saved before the import had finished. I'll make it wait for the entries.
+
+The import ran before the vault had finished loading, which then replaced the list. I'll wait for the dashboard first.
+
+A real search takes longer than my estimate: 27 ms unslowed and 173 ms at 6× slowdown. I'll find out where the time goes before telling you anything.
+
+All good: the only browser failures are the same two. Checking the two remaining files against your copies, then writing.
+
+Now the two test files, the version and the design notes.
+
+I've made both changes in your project: the conversion is faster, and the in-memory `searchText` is gone. The vault is now decrypted only while the search box has text, and only the IDs of the matching entries are kept.
+
+I timed one search through the real search box on a saved 1000-entry vault:
+
+| Median time | No slowdown | 6× slower |
+|---|---|---|
+| Decrypt and match | about 3 ms | about 16 ms |
+| From input to results on screen | 27–31 ms | 173–180 ms |
+
+**My earlier "under 10 ms per keystroke" was too optimistic.** That figure left out matching and screen updating. Decryption is no longer the slow part, but the whole search may be noticeable on a slow phone. The on-screen figure includes some overhead from my measuring script, and I haven't broken down the rest or compared it with the previous version. If typing feels sluggish on your phone, I'd look at how the list is redrawn next.
+
+The Svelte check is clean, and all 385 unit tests and 4 script tests pass. In the browser, everything passes, including search by username, URL and notes, except the same two `help_menu` tests. I bumped the version to 0.1.38 and updated `DESIGN.md`.
+```
+
+
+
+## search options
+
+Create a new menu item to define the type of text search.
+- By default, search uses title and tags.
+- Extended search also looks at username, URL and notes.
+
+
+## Warn 
 
 Prevent unsaved changes to be destroyed by a new action.
 List such actions and propose warnings.
@@ -2244,6 +2338,10 @@ Propose to fix this gap: "All users share the same key-derivation salt"
 
 
 
+## security
+
+Analyze what is readable from the active memory of the process.
+Propose fixes if any.
 
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss
 

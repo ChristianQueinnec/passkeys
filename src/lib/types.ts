@@ -14,8 +14,6 @@ export interface PasswordEntry {
     hasUsername?: boolean;
     hasPassword?: boolean;
     hasSite?: boolean;
-    // In-memory only: lets the list be searched without keeping the fields.
-    searchText?: string;
 }
 
 export interface VaultMetadata {

@@ -25,8 +25,9 @@ export function createVaultCrypto(state: VaultState) {
             const jsonStr = await decrypt(state.encryptedVaultData.cipher, state.encryptedVaultData.iv, state.encryptionKey.get);
             storedItems = JSON.parse(jsonStr);
         }
+        const storedById = new Map(storedItems.map((item) => [item.id, item]));
         return state._items.map((item) =>
-            state.dirtySecrets.get(item.id) || storedItems.find((storedItem) => storedItem.id === item.id) || item,
+            state.dirtySecrets.get(item.id) || storedById.get(item.id) || item,
         );
     }
 

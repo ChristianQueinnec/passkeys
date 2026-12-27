@@ -49,8 +49,7 @@ export function filterPasswordEntries(entries: PasswordEntry[], filter: string):
             item.notes?.toLowerCase().includes(lowerFilter) ||
             item.tags?.some((t: string) =>
                 t.toLowerCase().includes(lowerFilter),
-            ) ||
-            item.searchText?.includes(lowerFilter)
+            )
         );
     });
 }
@@ -84,8 +83,6 @@ export function sanitizeItems(items: PasswordEntry[]): PasswordEntry[] {
         hasUsername: !!item.username,
         hasPassword: !!item.password,
         hasSite: !!item.site,
-        // Never add the password here.
-        searchText: [item.username, item.site, item.notes].filter(Boolean).join('\n').toLowerCase(),
         // Strip sensitive data
         username: undefined,
         password: undefined,

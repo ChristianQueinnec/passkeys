@@ -11,10 +11,10 @@
     import type { Vault } from "$lib/stores/useVault.svelte";
     import {
         collectGroupPaths,
-        filterPasswordEntries,
         normalizeGroupPath,
         sortPasswordEntries,
     } from "$lib/vault";
+    import { useSearch } from "$lib/stores/useSearch.svelte";
     import { toasts } from "$lib/stores/useToasts.svelte";
 
     let {
@@ -40,12 +40,16 @@
 
     let selectedFolder = $state<FolderNode | null>(null);
     let searchScopeSelected = $state(false);
+    const search = useSearch(
+        () => filter,
+        () => vault.items,
+        (text) => vault.findMatchingIds(text),
+    );
     let displayedEntries = $derived(
         filter
             ? sortPasswordEntries(
-                  filterPasswordEntries(
+                  search.apply(
                       searchScopeSelected ? selectedFolder?.entries || vault.items : vault.items,
-                      filter,
                   ),
                   i18n.language,
               )

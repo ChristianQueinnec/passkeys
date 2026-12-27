@@ -10,12 +10,7 @@ export function createVaultActivity(state: VaultState, crypto: VaultCrypto) {
     let clipboardInterval: ReturnType<typeof setInterval> | null = null;
     let inactivityTimer: ReturnType<typeof setTimeout> | null = null;
 
-    function forgetSearchText() {
-        state._items = state._items.map(({ searchText, ...item }) => item);
-    }
-
     function lockNow() {
-        forgetSearchText();
         if (clipboardInterval) {
             clearInterval(clipboardInterval);
             clipboardInterval = null;
@@ -150,7 +145,6 @@ export function createVaultActivity(state: VaultState, crypto: VaultCrypto) {
     }
 
     function cleanup() {
-        forgetSearchText();
         if (clipboardTimeout) {
             clearTimeout(clipboardTimeout);
         }

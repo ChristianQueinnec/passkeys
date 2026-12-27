@@ -3,7 +3,8 @@
     import VaultControls from "$lib/components/VaultControls.svelte";
     import VaultModals from "$lib/components/VaultModals.svelte";
     import PasswordList from "$lib/components/PasswordList.svelte";
-    import { filterPasswordEntries, sortPasswordEntries } from "$lib/vault";
+    import { sortPasswordEntries } from "$lib/vault";
+    import { useSearch } from "$lib/stores/useSearch.svelte";
     import FolderIcon from "$lib/icons/FolderIcon.svelte";
     import { i18n } from "$lib/stores/useI18n.svelte";
 
@@ -20,11 +21,13 @@
     } = $props();
 
     // View-specific state
+    const search = useSearch(
+        () => filter,
+        () => vault.items,
+        (text) => vault.findMatchingIds(text),
+    );
     let filteredFiles = $derived(
-        sortPasswordEntries(
-            filterPasswordEntries(vault.items, filter),
-            i18n.language,
-        ),
+        sortPasswordEntries(search.apply(vault.items), i18n.language),
     );
 </script>
 

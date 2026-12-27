@@ -6,6 +6,17 @@ if (!cryptoInstance) {
     // console.warn("Crypto not available");
 }
 
+// A plain loop: Uint8Array.from() with a callback is over ten times slower,
+// and the whole vault goes through here on each decryption.
+const fromBase64 = (text: string) => {
+    const binary = atob(text);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+};
+
 export const generateKey = async (): Promise<CryptoKey> => {
     return cryptoInstance!.subtle.generateKey(
         {
@@ -19,7 +30,7 @@ export const generateKey = async (): Promise<CryptoKey> => {
 
 export const importKey = async (rawKey: string): Promise<CryptoKey> => {
     // rawKey is expected to be a base64 encoded string of the exported key
-    const binaryKey = Uint8Array.from(atob(rawKey), c => c.charCodeAt(0));
+    const binaryKey = fromBase64(rawKey);
     return cryptoInstance!.subtle.importKey(
         "raw",
         binaryKey,
@@ -72,8 +83,8 @@ export const encrypt = async (data: string, key: CryptoKey): Promise<{ iv: strin
 };
 
 export const decrypt = async (cipher: string, iv: string, key: CryptoKey): Promise<string> => {
-    const binaryCipher = Uint8Array.from(atob(cipher), c => c.charCodeAt(0));
-    const binaryIv = Uint8Array.from(atob(iv), c => c.charCodeAt(0));
+    const binaryCipher = fromBase64(cipher);
+    const binaryIv = fromBase64(iv);
 
     const decrypted = await cryptoInstance!.subtle.decrypt(
         {
