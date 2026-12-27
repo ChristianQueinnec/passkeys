@@ -1,9 +1,11 @@
 import type { PasswordEntry } from "$lib/types";
 import { filterPasswordEntries } from "$lib/vault";
+import { settings } from "./useSettings.svelte";
 
 /**
- * Search over all fields. The vault is decrypted only while there is a filter,
- * and only the ids of the matching entries are kept.
+ * Basic search looks at titles and tags. Extended search looks at all fields:
+ * the vault is then decrypted while there is a filter, and only the ids of the
+ * matching entries are kept.
  * Must be called while a component initializes.
  */
 export function useSearch(
@@ -16,7 +18,7 @@ export function useSearch(
     $effect(() => {
         const filter = getFilter();
         getItems(); // search again when the entries change
-        if (!filter) {
+        if (!filter || !settings.extendedSearch) {
             matchingIds = null;
             return;
         }
@@ -35,10 +37,12 @@ export function useSearch(
     });
 
     return {
-        /** Until the first answer, or on failure, only the list fields are searched. */
+        /** Extended search behaves as basic search until the first answer, or on failure. */
         apply(items: PasswordEntry[]): PasswordEntry[] {
             const filter = getFilter();
-            if (!filter || !matchingIds) return filterPasswordEntries(items, filter);
+            if (!filter || !settings.extendedSearch || !matchingIds) {
+                return filterPasswordEntries(items, filter, false);
+            }
             return items.filter((item) => matchingIds!.has(item.id));
         },
     };

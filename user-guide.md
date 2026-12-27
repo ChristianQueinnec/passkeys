@@ -40,8 +40,9 @@ remembered on trusted devices only.
 
 - **Folder View** shows your groups as folders. **List View** shows all
   entries. Phones held upright start in list view.
-- The search box matches **titles, usernames, URLs, notes and tags**, ignoring
-  case. In folder view,
+- The search box matches **titles and tags**, ignoring case. Tick **Extended
+  search** in the user menu to also search usernames, URLs and notes (the
+  choice is remembered on trusted devices). In folder view,
   after you click a folder, the search is limited to it.
 
 In a list, each entry offers buttons to copy the username or password and to
@@ -96,6 +97,7 @@ Click your name:
 
 - **Change Login Password**
 - **Synchronize with Server**
+- **Extended search**: see [Finding entries](#finding-entries)
 - **Security Delays**
 - **Change Vault Password**: enter the current key, then the new one twice. It
   needs a connection to the server. Older versions in the history remain

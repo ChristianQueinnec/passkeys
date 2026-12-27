@@ -200,6 +200,11 @@
         showUserMenu = false;
     }
 
+    function toggleExtendedSearch() {
+        settings.setExtendedSearch(!settings.extendedSearch);
+        showUserMenu = false;
+    }
+
     async function handleSynchronize() {
         showUserMenu = false;
         await vault.synchronizeVault();
@@ -304,6 +309,12 @@
                                     onclick={handleSynchronize}
                                     data-testid="menu-sync"
                                     >{i18n.t("vault.sync")}</button
+                                >
+                                <button
+                                    onclick={toggleExtendedSearch}
+                                    aria-pressed={settings.extendedSearch}
+                                    data-testid="menu-extended-search"
+                                    >{settings.extendedSearch ? "☑" : "☐"} {i18n.t("search.extended")}</button
                                 >
                                 <button
                                     onclick={changeSecuritySettings}

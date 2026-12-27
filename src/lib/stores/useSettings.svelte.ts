@@ -15,6 +15,7 @@ export interface ClientSettings {
 }
 
 const SECURITY_SETTINGS_KEY = "passkeys_security_delays";
+const EXTENDED_SEARCH_KEY = "passkeys_extended_search";
 
 const defaultSettings: ClientSettings = {
     pollForUpdatesInterval: 60000,
@@ -36,6 +37,22 @@ function createSettingsStore() {
 
     function isTrustedDevice() {
         return browser && localStorage.getItem("passkeys_device_preference") === "safe";
+    }
+
+    // A user preference, not part of client-settings.json.
+    let extendedSearch = $state(
+        isTrustedDevice() && localStorage.getItem(EXTENDED_SEARCH_KEY) === "true",
+    );
+
+    function setExtendedSearch(value: boolean) {
+        extendedSearch = value;
+        if (isTrustedDevice()) {
+            try {
+                localStorage.setItem(EXTENDED_SEARCH_KEY, String(value));
+            } catch (e) {
+                console.warn("Failed to persist the type of search", e);
+            }
+        }
     }
 
     function loadPersistedSecurityDelays() {
@@ -87,6 +104,8 @@ function createSettingsStore() {
     return {
         get current() { return current; },
         get loaded() { return loaded; },
+        get extendedSearch() { return extendedSearch; },
+        setExtendedSearch,
         load,
         reset,
         isTrustedDevice,

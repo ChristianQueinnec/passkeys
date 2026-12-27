@@ -2316,14 +2316,35 @@ I timed one search through the real search box on a saved 1000-entry vault:
 The Svelte check is clean, and all 385 unit tests and 4 script tests pass. In the browser, everything passes, including search by username, URL and notes, except the same two `help_menu` tests. I bumped the version to 0.1.38 and updated `DESIGN.md`.
 ```
 
-
-
-## search options
+## 165 search options
 
 Create a new menu item to define the type of text search.
-- By default, search uses title and tags.
+- By default, search uses title and tags (as initially)
 - Extended search also looks at username, URL and notes.
 
+```
+I'll add it as a checkable item in the user menu, starting with how settings are stored.
+
+I'll put "Extended search" in the menu, off by default, and remember it on trusted devices only, as the security delays already are. Tests first, then the change.
+
+The new tests failed only because they need a browser-like environment. I'll declare that and run the rest.
+
+Everything passes apart from the same two `help_menu` tests. Writing the change to your project.
+
+Now the version and the docs.
+
+The user menu now has an **Extended search** item with a checkbox, and it's in your project.
+
+- **Off (the default):** search looks at titles and tags only, and the vault isn't decrypted to search.
+- **On:** it also looks at usernames, URLs and notes, decrypting the vault while the search box has text. A filter you've already typed updates as soon as you switch.
+- **Remembered:** on trusted devices the choice is saved, like your security delays. On other devices it isn't stored.
+
+The French label is **Recherche étendue**, and the hint in the search box changes with the mode. I updated `AGENTS.md`, `DESIGN.md` and both user guides, and bumped the version to 0.1.39.
+
+The Svelte check is clean, and all 390 unit tests and 4 script tests pass. In the browser, everything passes, including a test of both modes, except the same two `help_menu` tests.
+
+To finish on your machine, run `make generate.doc` to refresh the in-app guides, and `graphify update .` as `AGENTS.md` asks after code changes.
+```
 
 ## Warn 
 

@@ -15,6 +15,7 @@
         sortPasswordEntries,
     } from "$lib/vault";
     import { useSearch } from "$lib/stores/useSearch.svelte";
+    import { settings } from "$lib/stores/useSettings.svelte";
     import { toasts } from "$lib/stores/useToasts.svelte";
 
     let {
@@ -300,7 +301,9 @@
                 <div class="filter-container">
                     <input
                         type="text"
-                        placeholder={i18n.t("vault.filter_placeholder")}
+                        placeholder={i18n.t(
+                    settings.extendedSearch ? "vault.filter_placeholder_extended" : "vault.filter_placeholder",
+                )}
                         value={filter}
                         oninput={(event) =>
                             onFilterChange((event.currentTarget as HTMLInputElement).value)}

@@ -98,8 +98,10 @@ username, a password, a site URL, some tags (simple words) as well as
 some textual notes. Only the title is mandatory.
 
 Once deciphered in the browser, the vault entries' titles are displayed
-and may be filtered. The filter is a string that may appear in all the
-textual fields of an information (case is not important). When one
+and may be filtered. The filter is a string that may appear in the title or
+the tags of an information (case is not important). An "Extended search"
+option of the user menu, off by default, also looks at the username, URL and
+notes. When one
 information is clicked, it is fully displayed in a popup (the password
 is rendered with stars), the site url when clicked will display the
 site in another tab. the username and the password may be clicked and
@@ -119,7 +121,7 @@ to its subgroups, merges with an existing group of the same name (after a
 warning) and must preserve the encrypted fields of the entries.
 
 Notes are rendered as sanitized Markdown. The user menu gives access to:
-login password change, synchronization, security delays, vault key change,
+login password change, synchronization, extended search, security delays, vault key change,
 JSON import, KeePass CSV export (unciphered), help, about and logout.
 
 After inactivity (15 minutes by default) the vault is locked. For a limited

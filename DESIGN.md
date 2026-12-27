@@ -70,9 +70,11 @@ responsibility:
   (`GET /api/vault/history?filename=…`) returns the stored file unmodified.
 - `vault/activity.svelte.ts`: inactivity locking, clipboard handling, and
   site opening.
-- Search: while the filter is not empty, `useSearch` decrypts the whole vault
-  (`findMatchingIds`) and keeps only the ids of the matching entries. The
-  list never holds usernames, URLs or notes for searching.
+- Search: basic search (default) covers titles and tags. Extended search, a
+  user menu option (`settings.extendedSearch`, persisted on trusted devices
+  only), adds usernames, URLs and notes. In extended mode, while the filter is
+  not empty, `useSearch` decrypts the whole vault (`findMatchingIds`) and
+  keeps only the ids of the matching entries.
 - `useVaultSync.svelte.ts`: online/offline monitoring and newer-version
   detection.
 

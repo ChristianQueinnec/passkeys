@@ -38,15 +38,17 @@ export function sortPasswordEntries(entries: PasswordEntry[], locale = "en"): Pa
 /**
  * Filters password entries based on a search string across multiple fields.
  */
-export function filterPasswordEntries(entries: PasswordEntry[], filter: string): PasswordEntry[] {
+export function filterPasswordEntries(entries: PasswordEntry[], filter: string,
+    extended = true,
+): PasswordEntry[] {
     if (!filter) return entries;
     const lowerFilter = filter.toLowerCase();
     return entries.filter((item) => {
         return (
             item.title?.toLowerCase().includes(lowerFilter) ||
-            item.username?.toLowerCase().includes(lowerFilter) ||
-            item.site?.toLowerCase().includes(lowerFilter) ||
-            item.notes?.toLowerCase().includes(lowerFilter) ||
+            (extended && item.username?.toLowerCase().includes(lowerFilter)) ||
+            (extended && item.site?.toLowerCase().includes(lowerFilter)) ||
+            (extended && item.notes?.toLowerCase().includes(lowerFilter)) ||
             item.tags?.some((t: string) =>
                 t.toLowerCase().includes(lowerFilter),
             )

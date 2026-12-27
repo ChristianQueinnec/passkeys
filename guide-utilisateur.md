@@ -43,9 +43,10 @@ mémorisés que sur un appareil sûr.
 
 - La **Vue Dossier** montre vos groupes comme des dossiers, la **Vue Liste**
   toutes les entrées. Un téléphone tenu verticalement démarre en vue liste.
-- La recherche porte sur les **titres, noms d'utilisateur, URL, notes et tags**,
-  sans tenir compte de la
-  casse. En vue dossier, après un clic sur un dossier, elle se limite à
+- La recherche porte sur les **titres et les tags**, sans tenir compte de la
+  casse. Cochez **Recherche étendue** dans le menu pour chercher aussi dans les
+  noms d'utilisateur, les URL et les notes (ce choix est mémorisé sur un
+  appareil sûr). En vue dossier, après un clic sur un dossier, elle se limite à
   celui-ci.
 
 Dans une liste, des boutons copient le nom d'utilisateur ou le mot de passe,
@@ -103,6 +104,7 @@ Cliquez sur votre nom :
 
 - **Changer le mot de passe de connexion**
 - **Synchroniser avec le serveur**
+- **Recherche étendue** : voir ci-dessus, « Trouver une entrée »
 - **Délais de sécurité**
 - **Changer le mot de passe du coffre** : saisissez la clé actuelle, puis deux
   fois la nouvelle. Une connexion au serveur est nécessaire. Les anciennes
