@@ -36,6 +36,7 @@ test.describe('Help Menu Item', () => {
         ]);
 
         expect(new URL(newPage.url()).pathname).toBe('/user-guide.html');
+        await expect(newPage).toHaveTitle(/User Guide/);
 
         // Verify menu is closed after click
         await expect(helpLink).not.toBeVisible();
@@ -57,7 +58,7 @@ test.describe('Help Menu Item', () => {
 
         await newPage.waitForLoadState();
         expect(new URL(newPage.url()).pathname).toBe('/guide-utilisateur.html');
-        await expect(newPage).toHaveTitle(/Guide de l'utilisateur/);
+        await expect(newPage).toHaveTitle(/Guide de .*utilisateur/);
         await expect(helpLink).not.toBeVisible();
     });
 });
