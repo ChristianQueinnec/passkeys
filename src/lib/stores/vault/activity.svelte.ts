@@ -5,12 +5,18 @@ import type { VaultState } from "./state.svelte";
 import type { VaultCrypto } from "./crypto";
 import { overwriteSensitiveEntry } from "$lib/vault";
 
-export function createVaultActivity(state: VaultState, crypto: VaultCrypto) {
+export function createVaultActivity(
+    state: VaultState,
+    crypto: VaultCrypto,
+    beforeWipe: () => void = () => {},
+) {
     let clipboardTimeout: ReturnType<typeof setTimeout> | null = null;
     let clipboardInterval: ReturnType<typeof setInterval> | null = null;
     let inactivityTimer: ReturnType<typeof setTimeout> | null = null;
 
-    function lockNow() {
+    /** Removes the key and the decrypted entries. */
+    function wipeSecrets() {
+        beforeWipe();
         if (clipboardInterval) {
             clearInterval(clipboardInterval);
             clipboardInterval = null;
@@ -29,6 +35,10 @@ export function createVaultActivity(state: VaultState, crypto: VaultCrypto) {
         state.editingItem = null;
         state.dirtySecrets.clear();
         state.encryptionKey.remove();
+    }
+
+    function lockNow() {
+        wipeSecrets();
         state.onLock();
     }
 
@@ -153,5 +163,5 @@ export function createVaultActivity(state: VaultState, crypto: VaultCrypto) {
         }
     }
 
-    return { copyToClipboard, copyTextToClipboard, openSite, cleanup, lockNow, resetInactivityTimer: resetTimer };
+    return { copyToClipboard, copyTextToClipboard, openSite, cleanup, lockNow, wipeSecrets, resetInactivityTimer: resetTimer };
 }

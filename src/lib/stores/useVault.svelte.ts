@@ -6,6 +6,7 @@ import type { EncryptionKey } from "$lib/vaultkey";
 
 import { VaultState } from "./vault/state.svelte";
 import { createVaultCrypto } from "./vault/crypto";
+import { createVaultDraft } from "./vault/draft";
 import { createVaultCore } from "./vault/core";
 import { createVaultCrud } from "./vault/crud";
 import { createVaultHistory } from "./vault/history";
@@ -18,10 +19,11 @@ import {
 export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
     const state = new VaultState(encryptionKey, onLock);
     const crypto = createVaultCrypto(state);
+    const draft = createVaultDraft(state);
     const core = createVaultCore(state, crypto);
     const crud = createVaultCrud(state, crypto);
     const history = createVaultHistory(state);
-    const activity = createVaultActivity(state, crypto);
+    const activity = createVaultActivity(state, crypto, () => draft.preserve());
     let rememberedMasterPassword: string | null = null;
     let easyUnlockTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -204,6 +206,12 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
         loadVault: core.loadVault,
         saveVault: core.saveVault,
         changeVaultKey: core.changeVaultKey,
+        restoreUnsaved: draft.restore,
+        discardDraft: draft.discard,
+        get hasDraft() {
+            return draft.pending;
+        },
+        wipeSecrets: activity.wipeSecrets,
         // A new, empty vault is "dirty" but holds nothing to lose.
         get hasUnsavedChanges() {
             return state.isDirty && (!!state.encryptedVaultData || state._items.length > 0);

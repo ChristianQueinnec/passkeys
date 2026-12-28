@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte";
     import { i18n } from "$lib/stores/useI18n.svelte";
     import { generatePassword } from "$lib/password-generator";
     import { editorDraft } from "$lib/stores/editorDraft.svelte";
@@ -17,13 +18,19 @@
 
     // Initialize/Sync state from props
     $effect(() => {
-        title = item?.title || "";
-        username = item?.username || "";
-        password = item?.password || "";
-        site = item?.site || "";
-        tags = item?.tags?.join(", ") || "";
-        notes = item?.notes || "";
-        group = item?.group || "";
+        const original = {
+            title: item?.title || "",
+            username: item?.username || "",
+            password: item?.password || "",
+            site: item?.site || "",
+            tags: item?.tags?.join(", ") || "",
+            notes: item?.notes || "",
+            group: item?.group || "",
+        };
+        // Text kept across a lock takes precedence, once.
+        const resumed = untrack(() => editorDraft.resume);
+        if (resumed) editorDraft.resume = null;
+        ({ title, username, password, site, tags, notes, group } = resumed ?? original);
     });
 
     $effect(() => {
@@ -37,7 +44,8 @@
     });
 
     $effect(() => {
-        editorDraft.modified =
+        // Never read editorDraft here: the cleanup writes it, hence a loop.
+        const modified =
             title !== (item?.title || "") ||
             username !== (item?.username || "") ||
             password !== (item?.password || "") ||
@@ -45,8 +53,13 @@
             tags !== (item?.tags?.join(", ") || "") ||
             notes !== (item?.notes || "") ||
             group !== (item?.group || "");
+        editorDraft.modified = modified;
+        editorDraft.values = modified
+            ? { title, username, password, site, tags, notes, group }
+            : null;
         return () => {
             editorDraft.modified = false;
+            editorDraft.values = null;
         };
     });
 

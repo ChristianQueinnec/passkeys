@@ -121,9 +121,8 @@ Server limits, rate limiting and data file names are in
 ## Known limitations
 
 - No service worker: the page cannot be loaded or reloaded without network.
-- Offline changes must be saved again once online; reloading or locking
-  before that loses them.
-- The inactivity lock discards unsaved changes.
+- Offline changes must be saved again once online; reloading the page before
+  that loses them.
 - All users and vaults share the same PBKDF2 salt.
 - History versions can be listed, downloaded and deleted, not restored.
 

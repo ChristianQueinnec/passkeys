@@ -36,6 +36,8 @@
     let showChangeVaultPasswordModal = $state(false);
     let showSecuritySettingsModal = $state(false);
     let unlockMessage = $state("");
+    // Whoever last unlocked a vault here owns the work kept across a lock.
+    let workOwner = "";
 
     function forceUnlocking() {
         phase = 1; // Go to Unlock
@@ -73,9 +75,12 @@
         await settings.load();
 
         api.onUnauthorized = () => {
-            // UI level logout
+            // UI level logout. Unsaved work is kept until the next unlock.
+            vault.wipeSecrets();
+            if (phase !== 0 && vault.hasDraft) {
+                toasts.info(i18n.t("unsaved.session_expired"));
+            }
             username = "";
-            encryptionKey.remove();
             vault.cleanup();
             phase = 0;
             showUserMenu = false;
@@ -117,6 +122,7 @@
     });
 
     async function handleLogin(newUsername: string) {
+        if (newUsername !== workOwner) vault.discardDraft();
         username = newUsername;
         vaultExists = false; // Force reset
         await checkVaultExists();
@@ -155,7 +161,11 @@
             vault.rememberMasterPassword(masterPassword);
             // Upate vaultExists status after successful load just in case
             vaultExists = true;
+            workOwner = username;
+            const restored = await vault.restoreUnsaved();
             phase = 2; // Move to Dashboard
+            if (restored === "restored") toasts.success(i18n.t("unsaved.restored"));
+            if (restored === "wrong-key") toasts.error(i18n.t("unsaved.not_restored"));
         } else {
             throw new Error(i18n.t("auth.unlock_failed"));
         }
@@ -175,9 +185,10 @@
         await handleUnlock(masterPassword);
     }
 
-    // Outside the dashboard, nothing is left to save.
+    // Work in the dashboard, or kept across a lock.
     const hasPendingWork = () =>
-        phase === 2 && (vault.hasUnsavedChanges || editorDraft.modified);
+        vault.hasDraft ||
+        (phase === 2 && (vault.hasUnsavedChanges || editorDraft.modified));
 
     // Reload, closing the tab, Back and links.
     beforeNavigate((navigation) => {
@@ -191,6 +202,7 @@
     async function handleLogout() {
         if (hasPendingWork() && !confirm(i18n.t("unsaved.logout_confirm"))) return;
         await api.logout();
+        vault.discardDraft();
         username = "";
         encryptionKey.remove();
         vault.cleanup();

@@ -31,7 +31,7 @@ L'icône œil affiche ou masque un mot de passe.
 ### Verrouillage et déverrouillage rapide
 
 Après 15 minutes sans frappe, clic ni toucher, le coffre se verrouille.
-**Les modifications non enregistrées sont perdues : enregistrez d'abord.**
+**Les modifications non enregistrées sont rétablies au déverrouillage.**
 Pendant 60 minutes après le déverrouillage, le **Déverrouillage rapide**
 demande seulement les premiers ou derniers caractères de la clé (au moins 3
 ou 4).
@@ -86,8 +86,13 @@ Passkeys demande confirmation avant que vous perdiez votre travail : à la
 déconnexion, en quittant ou rechargeant la page, en fermant une entrée en
 cours de modification, et avant d'écraser une version plus récente enregistrée
 ailleurs. Certains navigateurs mobiles n'affichent pas l'avertissement à la
-fermeture de la page. Le verrouillage automatique et l'expiration de la
-session ne préviennent **pas** : enregistrez souvent.
+fermeture de la page.
+
+Le verrouillage automatique et l'expiration de la session ne font pas perdre
+votre travail : déverrouillez (après vous être reconnecté si demandé) et vos
+modifications reviennent, y compris la saisie en cours dans une entrée. Elles
+ne sont conservées qu'en mémoire : recharger ou fermer la page, ou vous
+déconnecter, les abandonne.
 
 Si un bandeau signale une version plus récente, **Synchroniser maintenant**
 la charge et abandonne vos modifications, après confirmation.
@@ -129,7 +134,7 @@ un bandeau signale le mode hors ligne.
 
 - Gardez la page ouverte : elle ne peut pas être chargée sans réseau.
 - Rien n'est envoyé automatiquement. De retour en ligne, cliquez sur
-  **Enregistrer les modifications**. Recharger ou verrouiller avant cela fait
+  **Enregistrer les modifications**. Recharger la page avant cela fait
   perdre les changements.
 
 ## Messages

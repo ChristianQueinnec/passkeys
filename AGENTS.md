@@ -132,7 +132,10 @@ Copied values are cleared from the clipboard after 10 seconds.
 Unsaved work must not be lost silently: ask before logout, before leaving or
 reloading the page, before closing an editor holding typed text, before
 synchronizing, and before saving over a newer server version. About and Help
-open in a new tab.
+open in a new tab. The inactivity lock and an expired session keep unsaved
+changes, including text typed in the editor, encrypted with the vault key and
+in memory only, and restore them after the next unlock by the same user.
+Logout discards them.
 
 Transient toast warnings and other toast messages can be closed explicitly with their close button; persistent status notices remain visible while their condition applies.
 
@@ -155,11 +158,7 @@ These are differences between this specification and the code. Do not
 document them as working features.
 
 - No service worker: the application cannot be loaded or reloaded offline.
-- Offline changes are not synchronized automatically and are lost on reload
-  or lock.
-- The inactivity lock discards unsaved changes.
-- An expired session logs out and discards unsaved changes, possibly during
-  the background check for newer versions.
+- Offline changes are not synchronized automatically and are lost on reload.
 - The PBKDF2 salt is the same for every user (`masterPasswordSalt`).
 - History lists, downloads and deletes versions; none can be restored from
   the application.

@@ -4,6 +4,10 @@ import type { VaultState } from "./state.svelte";
 
 export function createVaultCrypto(state: VaultState) {
     async function getDecryptedItem(id: string): Promise<PasswordEntry | undefined> {
+        // An unsaved edit is more recent than the stored vault.
+        const edited = state.dirtySecrets.get(id);
+        if (edited) return edited;
+
         if (!state.encryptedVaultData) return undefined;
         try {
             const jsonStr = await decrypt(

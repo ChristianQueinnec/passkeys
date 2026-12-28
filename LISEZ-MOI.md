@@ -55,7 +55,6 @@ depuis l'historique.
 ## Limites connues
 
 - La page ne peut pas être chargée sans réseau.
-- Le verrouillage automatique abandonne les modifications non enregistrées.
 
 Voir le [guide de l'utilisateur](guide-utilisateur.md) et le
 [README](README.md).

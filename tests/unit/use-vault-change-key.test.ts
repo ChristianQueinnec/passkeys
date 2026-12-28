@@ -67,7 +67,7 @@ describe('Vault key change', () => {
         expect(encryptionKey.get).toBe(oldKey);
         expect(vault.isDirty).toBe(true);
         await vault.selectItem(vault.items[0]);
-        expect(vault.selectedItem?.password).toBe('secret-1');
+        expect(vault.selectedItem?.password).toBe('secret-2');
     });
 
     it('refuses to change the key while offline', async () => {

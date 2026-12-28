@@ -29,7 +29,7 @@ The eye icon shows or hides a password.
 ### Lock and quick unlock
 
 After 15 minutes without a key press, click or touch, the vault locks.
-**Unsaved changes are lost, so save first.** For 60 minutes after unlocking,
+Unsaved changes are restored when you unlock it. For 60 minutes after unlocking,
 you may use **Quick unlock**: type the first or last characters of your vault
 key, as requested (at least 3 or 4).
 
@@ -78,8 +78,12 @@ server until then.
 Passkeys asks for confirmation before you lose work: on logout, on leaving or
 reloading the page, on closing an entry you are editing, and before saving
 over a newer version made elsewhere. Some mobile browsers do not show the
-warning when the page is closed. The inactivity lock and an expired session
-give **no warning**, so save often.
+warning when the page is closed.
+
+The inactivity lock and an expired session do not lose your work: unlock again
+(after signing in, if asked) and your unsaved changes come back, including
+what you were typing in an entry. They are kept in memory only, so reloading
+or closing the page, or logging out, discards them.
 
 If a banner says a newer version exists, **Sync Now** loads it and discards
 your unsaved changes, after confirmation.
@@ -121,7 +125,7 @@ vault; a banner shows that you are offline.
 
 - Keep the page open: it cannot be loaded or reloaded without network.
 - Changes are not sent automatically. Once online, click **Securely Save
-  Changes**. Reloading or locking before that loses them.
+  Changes**. Reloading the page before that loses them.
 
 ## Messages
 

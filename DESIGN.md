@@ -163,8 +163,8 @@ size, and whether the snapshot is ciphered.
   salt read from `client-settings.json`; data is encrypted with AES-GCM 256.
 - Trusted devices keep the encrypted vault in `localStorage`; untrusted ones
   in `sessionStorage`.
-- A security timeout (15 min) clears the key and pending edits and requires
-  unlocking again.
+- A security timeout (15 min) clears the key and decrypted entries and
+  requires unlocking again.
 - Clipboard contents are cleared after the configured timeout.
 - Unauthorized API responses clear sensitive client state and return to login.
 - Login credentials are server-hashed; API state-changing requests use CSRF
@@ -202,7 +202,12 @@ return plaintext vault secrets or password hashes.
   request while one is running.
 - Before uploading, the server date of the latest version is compared with the
   one seen at load or save; a newer one needs confirmation.
-- Not covered: the inactivity lock and an expired session still discard edits.
+- An inactivity lock or an expired session clears the key and the decrypted
+  entries. Unsaved work is first sealed with the vault key, in memory
+  (`vault/draft.ts`), and restored after the next unlock. It keeps the server
+  date it was based on, so saving over a newer version asks first. Logout, or
+  signing in as another user, discards it; a page reload loses it (with a
+  warning).
 
 ## Known limitations
 
