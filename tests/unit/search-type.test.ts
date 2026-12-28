@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 vi.mock('$app/environment', () => ({ browser: true }));
@@ -12,13 +11,21 @@ const entry: PasswordEntry = {
 };
 const found = (filter: string, extended: boolean) => filterPasswordEntries([entry], filter, extended).length;
 
+// Node has its own localStorage, which differs from one version to another
+// and hides that of jsdom: use a predictable one.
+const stored = new Map<string, string>();
+vi.stubGlobal('localStorage', {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => void stored.set(key, value),
+});
+
 const freshSettings = async () => {
     vi.resetModules();
     return (await import('../../src/lib/stores/useSettings.svelte')).settings;
 };
 
 describe('Type of search', () => {
-    beforeEach(() => localStorage.clear());
+    beforeEach(() => stored.clear());
 
     it('basic search only looks at title and tags', () => {
         expect([found('mail', false), found('work', false)]).toEqual([1, 1]);
@@ -43,6 +50,6 @@ describe('Type of search', () => {
         const settings = await freshSettings();
         settings.setExtendedSearch(true);
         expect(settings.extendedSearch).toBe(true);
-        expect(localStorage.length).toBe(0);
+        expect(stored.size).toBe(0);
     });
 });

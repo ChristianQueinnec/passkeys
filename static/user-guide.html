@@ -195,10 +195,10 @@ you have no vault yet, the key you type becomes its key.</li>
 <p>The eye icon shows or hides a password.</p>
 <h3 id="lock-and-quick-unlock">Lock and quick unlock</h3>
 <p>After 15 minutes without a key press, click or touch, the vault
-locks. <strong>Unsaved changes are lost, so save first.</strong> For 60
-minutes after unlocking, you may use <strong>Quick unlock</strong>: type
-the first or last characters of your vault key, as requested (at least 3
-or 4).</p>
+locks. Unsaved changes are restored when you unlock it. For 60 minutes
+after unlocking, you may use <strong>Quick unlock</strong>: type the
+first or last characters of your vault key, as requested (at least 3 or
+4).</p>
 <p>Both delays can be changed in the user menu, <strong>Security
 Delays</strong>. They are remembered on trusted devices only.</p>
 <h2 id="finding-entries">Finding entries</h2>
@@ -242,6 +242,15 @@ merges the two, after a warning.</p>
 <h2 id="saving">Saving</h2>
 <p>After a change, click <strong>Securely Save Changes</strong>. Nothing
 is saved on the server until then.</p>
+<p>Passkeys asks for confirmation before you lose work: on logout, on
+leaving or reloading the page, on closing an entry you are editing, and
+before saving over a newer version made elsewhere. Some mobile browsers
+do not show the warning when the page is closed.</p>
+<p>The inactivity lock and an expired session do not lose your work:
+unlock again (after signing in, if asked) and your unsaved changes come
+back, including what you were typing in an entry. They are kept in
+memory only, so reloading or closing the page, or logging out, discards
+them.</p>
 <p>If a banner says a newer version exists, <strong>Sync Now</strong>
 loads it and discards your unsaved changes, after confirmation.</p>
 <h2 id="history">History</h2>
@@ -281,7 +290,7 @@ your vault; a banner shows that you are offline.</p>
 <li>Keep the page open: it cannot be loaded or reloaded without
 network.</li>
 <li>Changes are not sent automatically. Once online, click
-<strong>Securely Save Changes</strong>. Reloading or locking before that
+<strong>Securely Save Changes</strong>. Reloading the page before that
 loses them.</li>
 </ul>
 <h2 id="messages">Messages</h2>

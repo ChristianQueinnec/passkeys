@@ -2423,7 +2423,34 @@ On your machine, run `make generate.doc` and `graphify update .`.
 
 work on item 3
 
+```
+There's one trap: locking overwrites the entries in place before dropping them, so the copy has to be taken first. I'll write the tests, then implement.
 
+The screen shows the editor open but the page not responding to the test, which suggests an effect loop. I'll check the browser console.
+
+It is a loop, and it's in my editor code: the effect reads a flag that its own cleanup changes, so it keeps re-triggering itself. A local variable fixes that.
+
+All pass, three times over. Now the full browser suite.
+
+Everything passes except the same two `help_menu` tests. Writing it to your project.
+
+Now the version and the docs, which still say that locking discards changes.
+
+The inactivity lock and an expired session no longer lose unsaved work, and the change is in your project.
+
+- **What's kept:** unsaved entries and deletions, plus whatever you were typing in the editor, which reopens after unlock.
+- **How:** it's encrypted with your vault key and held in memory only, then restored at the next unlock by the same user. After an expired session, you sign in again first.
+- **What discards it:** logging out or reloading the page (both ask first), or signing in as another user.
+- **Newer version elsewhere:** if another device saved meanwhile, the banner appears and saving asks before replacing it.
+
+**I also fixed an older bug that could already have cost you changes.** Opening or editing an entry showed the last saved copy, ignoring your unsaved edit. If you edited the same entry twice before saving, the second save could undo the first edit, so check any entry you changed that way. One of my earlier tests expected the old behaviour, and I corrected it.
+
+The Svelte check is clean, and all 404 unit tests and 4 script tests pass. In the browser, 119 tests pass, including new ones for a lock and an expired session. The 2 failures are still in `help_menu`.
+
+I updated `AGENTS.md`, `DESIGN.md`, the README, `LISEZ-MOI.md` and both user guides, and bumped the version to 0.1.41. On your machine, run `make generate.doc` and `graphify update .`.
+```
+
+fix npm run test:unit
 
 ## Salt
 
