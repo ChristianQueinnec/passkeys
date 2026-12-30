@@ -35,6 +35,7 @@ test-results/
 *.password
 server.htpasswd
 *.log
+passkeys.tags.history
 pk.queinnec.org
 .antigravitycli/
 .#*

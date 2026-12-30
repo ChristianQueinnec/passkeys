@@ -2452,18 +2452,92 @@ I updated `AGENTS.md`, `DESIGN.md`, the README, `LISEZ-MOI.md` and both user gui
 
 fix npm run test:unit
 
-## Salt
+## 167 Salt
 
 Propose to fix this gap: "All users share the same key-derivation salt"
 
+```
+My proposal is to give each vault its own random salt, stored in the vault file next to the encrypted data. I haven't changed anything.
+
+```json
+{
+  "date": "2026-12-29T10:00:00.000Z",
+  "kdf": { "name": "PBKDF2", "hash": "SHA-256", "iterations": 600000, "salt": "<16 random bytes, base64>" },
+  "data": { "iv": "…", "cipher": "…" }
+}
+```
+
+A salt isn't secret, and keeping it in the file means offline copies, downloads and history versions each carry what's needed to open them. From reading the server code, it stores this extra field unchanged.
+
+**How it would work**
+- **Unlock:** fetch the vault first, read its `kdf`, then derive the key. Today the key is derived before the vault is loaded.
+- **Existing vaults:** a file without `kdf` uses the current shared salt. After unlocking it, the Save button appears with a short notice, and saving writes the new format. You type nothing extra.
+- **New salt:** generated for a new vault, an upgrade or a vault password change.
+- **Safety limits:** the app refuses absurd iteration counts, and never writes fewer than its own setting.
+
+**Where it could go wrong**
+- **A second device** already unlocked can't decrypt the upgraded vault with its old key. It must lock and ask for the password again, not report a wrong password.
+- **Changes kept through a lock** are sealed with the old key, so their `kdf` must be kept with them to restore them.
+- **Old history versions** still use the shared salt. Delete them once you've checked the new one opens.
+
+**Iterations:** since the format would record the count, I'd raise it from 100,000 to 600,000 at the same time. OWASP's cheat sheet gives 600,000 or more for PBKDF2 with HMAC-SHA-256, in its advice for systems needing FIPS compliance. Scaling my earlier measurement, unlock would take roughly 80 ms on a laptop-class CPU and 200 ms slowed to phone speed.
+
+A unique salt stops an attacker from reusing one precomputation against every vault. It doesn't rescue a weak vault password, though the higher count makes each guess more costly.
+
+**Tests:** opening an old vault, upgrading it, changing the password, offline unlock, two devices, and restoring after a lock. The server API doesn't change.
+
+Shall I implement it this way, with the upgrade happening at your next Save? The alternative is to save automatically at unlock, as unencrypted imports would benefit from too, but it writes to the server without you asking.
+```
+
+Thanks for the analysis, we will not implement that.
+
+## 168 in-memory security
+
+Analyze what can be read from the active memory of the process.
+Propose fixes if any.
+
+```
+I'll measure this rather than only read the code: plant unique marker values in a test vault, then search the browser's actual process memory for them at each stage. First, what the code keeps and for how long.
+
+The app itself holds on to the vault password, even after logout. The names in these paths are minified, so I'll rebuild without minifying to see which variables are responsible.
+
+My cleanup command stopped its own shell. I'll restore the build config and run the two experiments one at a time.
+
+With access to the browser's memory, an attacker can read your vault password, your login password and entry passwords, including entries you never opened. I haven't changed anything in your project.
+
+I planted marker values in a test vault and searched the memory of all browser processes at each stage:
+
+| Stage | Vault password | Login password | Entry passwords | Raw encryption key |
+|---|---|---|---|---|
+| Unlocked, nothing opened | yes | yes | yes, all | yes |
+| Locked | yes | yes | **yes, still** | gone |
+| Logged out | **yes, still** | **yes, still** | gone | gone |
+
+**What the app holds itself**
+- **Vault password:** quick unlock keeps it in plain text for 60 minutes, including while locked. The JavaScript memory still holds a copy after logout too, and I haven't pinned down where. Emptying the unlock field and switching quick unlock off on my copy didn't remove it.
+- **Opened entries:** notes and username stay referenced after the details window is closed.
+- **Encryption key:** it's created as exportable (`crypto.ts`), so any script running in the page with access to it could copy it out.
+
+The other copies are mostly leftovers that JavaScript can't erase. Text values can't be overwritten, so the app's `overwriteSensitive…` functions don't wipe anything.
+
+**Proposed fixes, in order**
+1. **Make the key non-exportable.** It's a one-word change, and I found no code that exports it.
+2. **Stop keeping the vault password for quick unlock.** Keep the non-exportable key, plus a hash of the requested characters. The catch is that the key then stays in memory while locked.
+3. **Find and clear the remaining copy** of the vault password, empty the password fields after use, and drop entry data when a window closes.
+4. **Try reloading the page after logout.** It may discard the leftovers, but I'd measure that before relying on it.
+5. **Encrypt each entry separately**, so unopened passwords are never decrypted. This changes the vault format, and search and save would need rework.
+
+None of this protects against malware that records your typing or controls the browser while the vault is unlocked. The fixes mainly shorten how long secrets stay readable afterwards.
+
+These results come from headless Chromium on Linux, so other browsers may differ, and the number of leftover copies varied between runs.
+
+Shall I do fixes 1 to 3 and repeat the measurement to show what they change?
+```
+
 ## Create service worker 
 
+?
 
-
-## security
-
-Analyze what is readable from the active memory of the process.
-Propose fixes if any.
 
 ## FUTURE Warning Dismissal and Typing Auto-Dismiss
 

@@ -94,6 +94,7 @@ do.run.remote.container :
 	   docker network create --subnet 172.55.0.0/16 snipnet ; fi
 	-docker rm -f passkeys
 	docker compose up -d
+	echo $$(cat passkeys.id) $$(date -Iseconds) >> passkeys.tags.history
 
 generate.doc :
 	for f in *guid*.md ; do pandoc -s $$f -o static/$${f%.md}.html ; done
@@ -147,7 +148,7 @@ deploy.new.vault :
 
 import.remote.vaults :
 	@echo This will import remote vaults locally.... ; sleep 10
-	rsync -avu ${REMOTE}:Passkeys/realdata .
+	rsync -avu ${REMOTE}:Passkeys/realdata passkeys.tags.history .
 
 static/favicon-512.png : static/favicon.svg
 	cd static/ && convert -geometry 512x512 favicon.svg favicon-512.png
