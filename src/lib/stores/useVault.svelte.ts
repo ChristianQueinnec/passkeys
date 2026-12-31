@@ -29,6 +29,9 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
     // Quick unlock keeps the non-exportable key, never the vault password.
     let quickUnlock: { key: CryptoKey; check: EasyUnlockCheck } | null = null;
     let easyUnlockTimer: ReturnType<typeof setTimeout> | null = null;
+    // Three or four characters are quickly guessed, hence a limit.
+    const MAX_WRONG_ANSWERS = 3;
+    let wrongAnswers = 0;
 
     function clearEasyUnlockState() {
         if (easyUnlockTimer) {
@@ -36,6 +39,7 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
             easyUnlockTimer = null;
         }
         quickUnlock = null;
+        wrongAnswers = 0;
         state.easyUnlockChallenge = null;
     }
 
@@ -190,7 +194,15 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
             const challenge = state.easyUnlockChallenge;
             const held = quickUnlock;
             if (!challenge || !held) return null;
-            return (await validateEasyUnlockAnswer(challenge, held.check, answer)) ? held.key : null;
+            // Counted before checking, so that simultaneous answers cannot slip through.
+            if (wrongAnswers >= MAX_WRONG_ANSWERS) return null;
+            wrongAnswers++;
+            if (await validateEasyUnlockAnswer(challenge, held.check, answer)) {
+                wrongAnswers = 0;
+                return held.key;
+            }
+            if (wrongAnswers >= MAX_WRONG_ANSWERS) clearEasyUnlockState();
+            return null;
         },
         lockNow() {
             activity.lockNow();

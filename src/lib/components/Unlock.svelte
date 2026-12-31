@@ -1,6 +1,6 @@
 <script lang="ts">
   import PasswordInput from "./PasswordInput.svelte";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { i18n } from "$lib/stores/useI18n.svelte";
   import type { EasyUnlockChallenge } from "$lib/vault/easyUnlock";
 
@@ -34,9 +34,8 @@
     // This provides immediate feedback that they're addressing the issue
     $effect(() => {
         password; // Create dependency
-        if (error) {
-            error = "";
-        }
+        // Without untrack, a new error would be cleared at once.
+        untrack(() => (error = ""));
     });
 
   async function handleUnlock() {

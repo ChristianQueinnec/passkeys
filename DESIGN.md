@@ -160,7 +160,8 @@ size, and whether the snapshot is ciphered.
 - Quick unlock keeps that key and a salted hash of the requested first or last
   characters, never the vault password. Exactly that many characters are
   accepted. The key therefore stays in memory while locked, until the window
-  ends or logout. Wrong answers are not limited.
+  ends or logout. Three wrong answers switch quick unlock off and drop the
+  key.
 - Memory: JavaScript cannot erase strings. Vault password, login password and
   entry data can be found in the browser process memory after locking; a
   memory reader is outside what the application can protect against.

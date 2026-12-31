@@ -34,7 +34,8 @@ Après 15 minutes sans frappe, clic ni toucher, le coffre se verrouille.
 **Les modifications non enregistrées sont rétablies au déverrouillage.**
 Pendant 60 minutes après le déverrouillage, le **Déverrouillage rapide**
 demande seulement les premiers ou derniers caractères de la clé, en nombre
-exactement égal à celui demandé (3 ou 4).
+exactement égal à celui demandé (3 ou 4). Après 3 erreurs, il est désactivé
+et la clé complète est demandée.
 
 Ces deux délais se règlent dans le menu, **Délais de sécurité**. Ils ne sont
 mémorisés que sur un appareil sûr.

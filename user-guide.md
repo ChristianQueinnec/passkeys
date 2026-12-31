@@ -31,7 +31,8 @@ The eye icon shows or hides a password.
 After 15 minutes without a key press, click or touch, the vault locks.
 Unsaved changes are restored when you unlock it. For 60 minutes after unlocking,
 you may use **Quick unlock**: type the first or last characters of your vault
-key, exactly as many as requested (3 or 4).
+key, exactly as many as requested (3 or 4). After 3 wrong answers, quick
+unlock is switched off and you need the whole vault key.
 
 Both delays can be changed in the user menu, **Security Delays**. They are
 remembered on trusted devices only.

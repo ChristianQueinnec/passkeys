@@ -2559,6 +2559,15 @@ On my clone, all 402 unit tests and 4 script tests pass and the Svelte check is 
 **One thing to decide:** wrong quick-unlock answers aren't limited, so someone at your locked screen can keep guessing 3 or 4 characters. I'd switch quick unlock off after 3 wrong answers, which also drops the key from memory. Shall I add that?
 ```
 
+yes
+
+```
+nly guards the unlock screen. It does nothing against someone who can read the browser's memory.
+
+On my clone, the Svelte check is clean and all 405 unit tests pass. In the browser, 120 tests pass, including a new one for the limit, and the same 2 in `help_menu` fail. I also updated `DESIGN.md` and both user guides, and bumped the version to 0.1.43.
+
+On your Mac, `npm run test:unit` is safe to run. Run the browser tests only where `data/` holds nothing real, and `make generate.doc` to refresh the in-app guides.~
+```
 
 ## Create service worker 
 

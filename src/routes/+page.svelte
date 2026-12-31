@@ -178,7 +178,10 @@
     async function handleEasyUnlock(answer: string) {
         const key = await vault.quickUnlockKey(answer);
         if (!key) {
-            throw new Error(i18n.t("auth.easy_unlock_failed"));
+            // No challenge left: too many wrong answers.
+            throw new Error(
+                i18n.t(vault.easyUnlockChallenge ? "auth.easy_unlock_failed" : "auth.easy_unlock_disabled"),
+            );
         }
         await openVault(key);
         // Each unlock restarts the quick unlock window.
