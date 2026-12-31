@@ -2534,6 +2534,32 @@ These results come from headless Chromium on Linux, so other browsers may differ
 Shall I do fixes 1 to 3 and repeat the measurement to show what they change?
 ```
 
+fix 1-3
+
+```
+Continuing with the two password dialogs, the two browser tests, the version and the docs.
+
+I've applied fixes 1 and 2 to your project, but only part of fix 3. A memory reader can still find the same secrets, so these fixes don't close that exposure.
+
+**What changed**
+- **Encryption key:** it's now non-exportable, so page scripts can use it but can't copy it out.
+- **Quick unlock:** it keeps that key and a salted hash of the requested characters, not your vault password.
+- **Password fields:** the unlock and password-change fields are now emptied after use or on close.
+
+**What the measurement shows**
+- **Vault password:** the JavaScript memory snapshot no longer shows the app holding it at any stage.
+- **Process memory:** leftover copies are still there when locked and after logout, for both the vault and login passwords. Entry passwords are still there when locked, and gone after logout.
+- **Encryption key while locked:** this is now worse. The raw key can be found in memory, where before it was gone, because quick unlock keeps it. That was the trade-off in fix 2.
+- **Note and username:** they're still held after the details window closes, by the UI framework's internals. I tried destroying the window on close, saw no difference, and dropped that change.
+
+**Behavior change:** quick unlock now needs exactly the number of characters requested. Extra correct characters were accepted before.
+
+On my clone, all 402 unit tests and 4 script tests pass and the Svelte check is clean. In the browser, 119 tests pass and the same 2 in `help_menu` fail. I updated two browser tests that read the old quick-unlock answer, plus `DESIGN.md` and both user guides, and bumped the version to 0.1.42. I haven't run anything on your Mac, so run `npm run tests` there only if `data/` holds nothing real.
+
+**One thing to decide:** wrong quick-unlock answers aren't limited, so someone at your locked screen can keep guessing 3 or 4 characters. I'd switch quick unlock off after 3 wrong answers, which also drops the key from memory. Shall I add that?
+```
+
+
 ## Create service worker 
 
 ?

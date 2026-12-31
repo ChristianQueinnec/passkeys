@@ -58,7 +58,7 @@ test.describe('Security Inactivity Timeout', () => {
         await expect(page.getByTestId('easy-unlock-button')).toBeVisible();
 
         // 4. Unlock with the quick challenge
-        await page.getByTestId('easy-unlock-input').fill(challenge.answer);
+        await page.getByTestId('easy-unlock-input').fill(challenge.position === 'first' ? 'password'.slice(0, challenge.length) : 'password'.slice(-challenge.length));
         await page.getByTestId('easy-unlock-button').click();
 
         // 5. Verify vault restored

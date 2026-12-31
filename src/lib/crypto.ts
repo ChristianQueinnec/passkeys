@@ -117,7 +117,7 @@ export const pbkdf2 = async (password: string, salt: Uint8Array, iterations: num
         },
         keyMaterial,
         { name: "AES-GCM", length: 256 },
-        true,
+        false, // no script can read the key bytes back
         ["encrypt", "decrypt"]
     );
 };

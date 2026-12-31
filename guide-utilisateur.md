@@ -33,8 +33,8 @@ L'icône œil affiche ou masque un mot de passe.
 Après 15 minutes sans frappe, clic ni toucher, le coffre se verrouille.
 **Les modifications non enregistrées sont rétablies au déverrouillage.**
 Pendant 60 minutes après le déverrouillage, le **Déverrouillage rapide**
-demande seulement les premiers ou derniers caractères de la clé (au moins 3
-ou 4).
+demande seulement les premiers ou derniers caractères de la clé, en nombre
+exactement égal à celui demandé (3 ou 4).
 
 Ces deux délais se règlent dans le menu, **Délais de sécurité**. Ils ne sont
 mémorisés que sur un appareil sûr.

@@ -366,7 +366,7 @@ test.describe('PWA Offline Functionality (E2E)', () => {
 
       await expect(page.getByTestId('easy-unlock-button')).toBeVisible();
       await expect(page.getByTestId('easy-unlock-input')).toBeVisible();
-      await page.getByTestId('easy-unlock-input').fill(challenge.answer);
+      await page.getByTestId('easy-unlock-input').fill(challenge.position === 'first' ? 'password'.slice(0, challenge.length) : 'password'.slice(-challenge.length));
       await page.getByTestId('easy-unlock-button').click();
       await expect(page.locator('.app-container')).toHaveAttribute('data-phase', '2');
       await expect(page.locator('[data-testid="vault-item"]')).toBeVisible();

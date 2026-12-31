@@ -1,4 +1,4 @@
-import { filterPasswordEntries, sortPasswordEntries, sanitizeItems, overwriteSensitiveString } from "$lib/vault";
+import { filterPasswordEntries, sortPasswordEntries, sanitizeItems } from "$lib/vault";
 import type { PasswordEntry } from "$lib/types";
 import { i18n } from "./useI18n.svelte";
 import { settings } from "./useSettings.svelte";
@@ -14,6 +14,8 @@ import { createVaultActivity } from "./vault/activity.svelte";
 import {
     createEasyUnlockChallenge,
     validateEasyUnlockAnswer,
+    createEasyUnlockCheck,
+    type EasyUnlockCheck,
 } from "$lib/vault/easyUnlock";
 
 export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
@@ -24,7 +26,8 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
     const crud = createVaultCrud(state, crypto);
     const history = createVaultHistory(state);
     const activity = createVaultActivity(state, crypto, () => draft.preserve());
-    let rememberedMasterPassword: string | null = null;
+    // Quick unlock keeps the non-exportable key, never the vault password.
+    let quickUnlock: { key: CryptoKey; check: EasyUnlockCheck } | null = null;
     let easyUnlockTimer: ReturnType<typeof setTimeout> | null = null;
 
     function clearEasyUnlockState() {
@@ -32,37 +35,29 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
             clearTimeout(easyUnlockTimer);
             easyUnlockTimer = null;
         }
-        if (rememberedMasterPassword) {
-            rememberedMasterPassword = overwriteSensitiveString(rememberedMasterPassword);
-        }
-        if (state.easyUnlockChallenge) {
-            state.easyUnlockChallenge.answer = overwriteSensitiveString(state.easyUnlockChallenge.answer);
-        }
-        rememberedMasterPassword = null;
+        quickUnlock = null;
         state.easyUnlockChallenge = null;
     }
 
     function refreshEasyUnlockTimer() {
-        if (!rememberedMasterPassword || !state.easyUnlockChallenge) return;
+        if (!quickUnlock) return;
         if (easyUnlockTimer) clearTimeout(easyUnlockTimer);
         easyUnlockTimer = setTimeout(() => {
             clearEasyUnlockState();
         }, settings.current.quickUnlockTimeout);
     }
 
-    function rememberMasterPassword(masterPassword: string) {
+    /** To call once the vault is unlocked with this password. */
+    async function rememberMasterPassword(masterPassword: string) {
         clearEasyUnlockState();
 
         const challenge = createEasyUnlockChallenge(masterPassword);
-        if (!challenge) {
-            return;
-        }
+        if (!challenge || !state.encryptionKey.isSet) return;
 
-        rememberedMasterPassword = masterPassword;
+        const key = state.encryptionKey.get;
+        quickUnlock = { key, check: await createEasyUnlockCheck(masterPassword, challenge) };
         state.easyUnlockChallenge = challenge;
-        easyUnlockTimer = setTimeout(() => {
-            clearEasyUnlockState();
-        }, settings.current.quickUnlockTimeout);
+        refreshEasyUnlockTimer();
     }
 
     async function getUsernameSuggestions(currentId?: string) {
@@ -190,12 +185,12 @@ export function useVault(encryptionKey: EncryptionKey, onLock: () => void) {
         rememberMasterPassword,
         clearEasyUnlockState,
         refreshEasyUnlockTimer,
-        getRememberedMasterPassword() {
-            return rememberedMasterPassword;
-        },
-        validateEasyUnlockAnswer(answer: string) {
-            if (!state.easyUnlockChallenge) return false;
-            return validateEasyUnlockAnswer(state.easyUnlockChallenge, answer, rememberedMasterPassword ?? undefined);
+        /** The vault key if the answer is right, else null. */
+        async quickUnlockKey(answer: string): Promise<CryptoKey | null> {
+            const challenge = state.easyUnlockChallenge;
+            const held = quickUnlock;
+            if (!challenge || !held) return null;
+            return (await validateEasyUnlockAnswer(challenge, held.check, answer)) ? held.key : null;
         },
         lockNow() {
             activity.lockNow();

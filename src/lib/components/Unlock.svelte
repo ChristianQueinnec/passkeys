@@ -44,6 +44,7 @@
     error = ""; // Clear any previous error
     try {
       await onUnlock(password);
+      password = "";
         } catch (e: any) {
             error = e.message || i18n.t("auth.unlock_failed");
     } finally {
@@ -57,6 +58,7 @@
     error = "";
     try {
       await onEasyUnlock(easyAnswer);
+      easyAnswer = "";
     } catch (e: any) {
       error = e.message || i18n.t("auth.unlock_failed");
     } finally {

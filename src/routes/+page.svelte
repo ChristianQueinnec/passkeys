@@ -97,8 +97,6 @@
                     lockVault: () => vault.lockNow(),
                     clearEasyUnlock: () => vault.clearEasyUnlockState(),
                     getEasyUnlockChallenge: () => vault.easyUnlockChallenge,
-                    getRememberedMasterPassword: () =>
-                        vault.getRememberedMasterPassword(),
                 };
             }
         }
@@ -146,7 +144,13 @@
         console.info(
             `Vault key derivation completed in ${keyDerivationDurationMs.toFixed(2)} ms (${iterations} PBKDF2 iterations)`,
         );
-        encryptionKey.set = derivedKey;
+        await openVault(derivedKey);
+        await vault.rememberMasterPassword(masterPassword);
+        await tick();
+    }
+
+    async function openVault(key: CryptoKey) {
+        encryptionKey.set = key;
         // Load vault once key is derived
         const success = await vault.loadVault();
 
@@ -158,7 +162,6 @@
                 console.warn("Token renewal failed during unlock", e);
             }
 
-            vault.rememberMasterPassword(masterPassword);
             // Upate vaultExists status after successful load just in case
             vaultExists = true;
             workOwner = username;
@@ -173,16 +176,14 @@
     }
 
     async function handleEasyUnlock(answer: string) {
-        if (!vault.validateEasyUnlockAnswer(answer)) {
+        const key = await vault.quickUnlockKey(answer);
+        if (!key) {
             throw new Error(i18n.t("auth.easy_unlock_failed"));
         }
-
-        const masterPassword = vault.getRememberedMasterPassword();
-        if (!masterPassword) {
-            throw new Error(i18n.t("auth.easy_unlock_unavailable"));
-        }
-
-        await handleUnlock(masterPassword);
+        await openVault(key);
+        // Each unlock restarts the quick unlock window.
+        vault.refreshEasyUnlockTimer();
+        await tick();
     }
 
     // Work in the dashboard, or kept across a lock.
@@ -243,7 +244,7 @@
             throw new Error(i18n.t("vault.password_change_failed"));
         }
         // Quick unlock must now rely on the new vault key.
-        vault.rememberMasterPassword(newPassword);
+        await vault.rememberMasterPassword(newPassword);
         toasts.success(i18n.t("vault.password_changed"));
     }
 

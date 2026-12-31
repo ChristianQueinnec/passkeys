@@ -155,7 +155,15 @@ size, and whether the snapshot is ciphered.
 ## Security design
 
 - Vault encryption and decryption happen in the browser.
-- The vault key is never sent to the server and is not persisted. Quick unlock asks for a minimum prefix or suffix, and accepts longer input only when it remains an exact valid prefix or suffix of the remembered vault key.
+- The vault key is never sent to the server and is not persisted. The derived
+  key is non-exportable.
+- Quick unlock keeps that key and a salted hash of the requested first or last
+  characters, never the vault password. Exactly that many characters are
+  accepted. The key therefore stays in memory while locked, until the window
+  ends or logout. Wrong answers are not limited.
+- Memory: JavaScript cannot erase strings. Vault password, login password and
+  entry data can be found in the browser process memory after locking; a
+  memory reader is outside what the application can protect against.
 - The session is a JWT in an HttpOnly, SameSite=Strict cookie (24 h on a
   trusted device, 2 h otherwise), renewed at each unlock. CSRF tokens are a
   stateless HMAC of the session ID.

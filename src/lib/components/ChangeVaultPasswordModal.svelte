@@ -24,6 +24,15 @@
     let oldPassword = $state("");
     let newPassword = $state("");
     let confirmPassword = $state("");
+
+    // Nothing typed stays behind once the dialog is closed.
+    $effect(() => {
+        if (!isOpen) {
+            oldPassword = "";
+            newPassword = "";
+            confirmPassword = "";
+        }
+    });
     // Bound to ConfirmedPasswordInput, which rewrites it while typing.
     let error = $state("");
     let submitError = $state("");
